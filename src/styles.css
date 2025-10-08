@@ -1,1 +1,17 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+    --primary-color: rgb(92, 92, 196);
+    --secondary-color: rgb(155, 72, 141);
+    --accent-color: rgb(252, 238, 41);
+    --text-color: white;
+    --error-color: darkred;
+}
+.nav-panel {
+    display: flex;
+    background-color: var(--primary-color);
+    flex-direction: column;
+}
+button{
+    background-color: var(--primary-color);
+    color: var(--text-color);
+}
+
