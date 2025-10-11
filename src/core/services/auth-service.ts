@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { map } from 'rxjs';
+import { environment } from '../../enivronment';
 
 @Injectable({
   providedIn: 'root'
@@ -8,9 +9,12 @@ import { map, Observable } from 'rxjs';
 export class AuthService {
   http: HttpClient = inject(HttpClient);
 
-    isLoggedIn() {
+  isLoggedIn() {
   return this.http
-    .get<{ loggedIn: boolean }>('/api/auth/session')
+    .get<{ loggedIn: boolean }>(`${environment.backendUrl}/api/auth/session`)
     .pipe(map(res => res.loggedIn)); 
-}
+  }
+  login() {
+    return this.http.get(`${environment.backendUrl}/api/auth/login`);
+  }
 }

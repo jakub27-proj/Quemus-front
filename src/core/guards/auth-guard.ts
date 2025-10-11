@@ -10,7 +10,7 @@ export const authGuard: CanActivateFn = (route, state) => {
    return authService.isLoggedIn().pipe(
     map(loggedIn => {
       if (!loggedIn) {
-        router.navigate(['/login']);
+        router.navigate(['login']);
       }
       return loggedIn;
     })

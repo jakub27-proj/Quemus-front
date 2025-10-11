@@ -1,10 +1,20 @@
 import { Routes } from '@angular/router';
-import { App } from './app';
+import { Login } from '../login/login';
 
 export const routes: Routes = [
     {
-        path: "",
-        component: App,
-        title: "Menu"
+        path:"login",
+        component: Login,
+        title: "Login"
+    },
+    {
+        path: "online",
+        component: Login,
+        title: "Play online"
+    },
+    {
+        path: "offline",
+        component: Login,
+        title: "Play offline"
     }
 ];

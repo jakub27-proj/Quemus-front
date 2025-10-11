@@ -1,5 +1,8 @@
 <div class="button_div">
     <h1><b>QueMus</b></h1>
+    @if (isInTheMenu) {
     <button class="big-buttons" (click)="goTo('online')">Online</button>
     <button class="big-buttons" (click)="goTo('offline')">Offline</button>
+    }
 </div>
+<router-outlet></router-outlet>
