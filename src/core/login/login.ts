@@ -11,6 +11,6 @@ export class Login {
   authService: AuthService = inject(AuthService);
 
   login(){
-    this.authService.login().subscribe();
+    window.location.href = 'http://localhost:8080/api/auth/login';
   }
 }
