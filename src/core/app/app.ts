@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
@@ -9,11 +10,18 @@ import { Router, RouterOutlet } from '@angular/router';
 export class App {
   protected readonly title = signal('QueMus');
   router: Router = inject(Router);
-  isInTheMenu: boolean = true;
+  isInTheMenu: boolean = false;
   
-  goTo(route: String){
-    this.router.navigate([`${route}`]);
-    this.isInTheMenu = false;
+  constructor() {
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        this.isInTheMenu = event.url === '/';
+      });
+  }
+  goTo(route: string){
+    this.router.navigate([`online/${route}`]);
+  
   }
 
 }

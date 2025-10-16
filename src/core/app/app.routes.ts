@@ -11,15 +11,9 @@ export const routes: Routes = [
         title: "Login"
     },
     {
-        path: "online",
+        path: "online/:isonline",
         component: CreateGame,
         title: "Play online",
-        canActivate: [authGuard]
-    },
-    {
-        path: "offline",
-        component: CreateGame,
-        title: "Play offline",
         canActivate: [authGuard]
     }
 ];

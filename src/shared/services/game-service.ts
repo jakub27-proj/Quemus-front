@@ -12,6 +12,18 @@ export class GameService {
     let params = new HttpParams()
     .set('isOnline', isOnline)
     .set('turns', maxTurns);
-    return this.http.post<Game>("/api/game/create",{params});
+    return this.http.post<Game>("/api/game/create", null, {params});
+   }
+   joinGame(name: string, game_ID: number){
+    let params = new HttpParams()
+    .set('game_ID', game_ID)
+    .set('name', name);
+    return this.http.get<Game>("/api/game/join", {params})
+   }
+   setPlaylist(playlist_ID: string, game_ID: number){
+    let params = new HttpParams()
+    .set('game_ID', game_ID)
+    .set('playlist_ID', playlist_ID);
+    return this.http.post<Game>("/api/game/setplaylist", null, {params});
    }
 }

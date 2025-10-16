@@ -1,3 +1,46 @@
-@if (this.game.game_id) {
-    <h1>Game ID: {{this.game.game_id}}</h1>
+@if (this.game) {
+    <table>
+        <tr>
+            <th colspan="2">Game ID</th>
+        </tr>
+        <tr>
+            <td colspan="2"> {{this.game.game_ID}}</td>
+        </tr>
+        <tr>
+            <th colspan="2"> Playlist </th>
+        </tr>
+        <tr>
+            @if(this.game.playlist != null){
+                <td>{{this.game.playlist.name}}</td>
+                <td>
+                    <img [src]=`{{this.game.playlist.images[0].url}}`> 
+                </td>
+            }@else {
+                <td>
+                    <form (submit)="addPlaylist()">
+                        <input type="text" [formControl]="this.playlistLink" placeholder="Enter link to the playlist, you want to play with.">
+                        <button type="submit" [disabled]="this.playlistLink.invalid">Accept</button>
+                    </form>
+                </td> 
+            }
+        </tr>
+        <tr>
+            <th colspan="2"> Players </th>
+        </tr>
+        @for(player of this.game.players; track $index){
+            <tr>
+                <td colspan="2">{{player.name}}</td>
+            </tr>
+        }
+        @if (!this.game.isOnline) {
+            <tr>
+                <td colspan="2">
+                    <form (submit)="join()">
+                        <input type="text" [formControl]="this.playerName" placeholder="Enter name">
+                        <button type="submit" [disabled]="this.playerName.invalid">Add</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
 }
