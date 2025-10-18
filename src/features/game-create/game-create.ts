@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { GameService } from '../services/game-service';
 import { Game } from '../../core/models/game';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
@@ -15,6 +15,7 @@ export class CreateGame {
   private isOnline: boolean | null = null; 
   private gameService: GameService = inject(GameService);
   private route = inject(ActivatedRoute);
+  router: Router = inject(Router);
   playerName = new FormControl('', Validators.required);
   playlistLink = new FormControl('', [Validators.required, playlistLinkValidator()]);
   sanitizer = inject(DomSanitizer);
@@ -56,10 +57,17 @@ export class CreateGame {
       console.log("Playlist: " + this.game.playlist)
     })
   }
-   setImage(url: string) {
+  setImage(url: string) {
     if(!url.startsWith("https")) return;
     this.safeUrl = this.sanitizer.bypassSecurityTrustUrl(url);
     console.log("Safe url: " + url)
+  }
+
+  startGame() {
+    console.log("Start Game: " + this.game.game_ID);
+    this.gameService.startGame(this.game.game_ID).subscribe(_ => 
+      this.router.navigate([`game/${this.game.game_ID}`])
+    );
   }
 }
 

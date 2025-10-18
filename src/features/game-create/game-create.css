@@ -63,3 +63,10 @@ button:disabled {
 img {
     padding-left: 20%;
 }
+
+.navigation-module {
+    margin: 5% 5% 5% 5%;
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+}

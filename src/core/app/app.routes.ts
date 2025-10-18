@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
 import { Login } from '../login/login';
-import { CreateGame } from '../../shared/game-create/game-create';
+import { CreateGame } from '../../features/game-create/game-create';
 import { authGuard } from '../guards/auth-guard';
+import { GameCore } from '../../features/game-core/game-core';
 
 
 export const routes: Routes = [
@@ -15,5 +16,10 @@ export const routes: Routes = [
         component: CreateGame,
         title: "Play online",
         canActivate: [authGuard]
+    },
+    {
+        path: "game/:id",
+        component: GameCore,
+        title: "QueMus"
     }
 ];
