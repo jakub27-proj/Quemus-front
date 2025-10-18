@@ -11,15 +11,19 @@
         </tr>
         <tr>
             @if(this.game.playlist != null){
-                <td>{{this.game.playlist.name}}</td>
-                <td>
-                    <img [src]=`{{this.game.playlist.images[0].url}}`> 
+                <td class="bigger-row">
+                    {{this.game.playlist.name}}
+                    <button type="reset" (click)="this.resetPlaylist()">X</button>
                 </td>
+                <td>
+                    <img class="bigger-row" [src]="this.safeUrl"> 
+                </td>
+    
             }@else {
                 <td>
                     <form (submit)="addPlaylist()">
-                        <input type="text" [formControl]="this.playlistLink" placeholder="Enter link to the playlist, you want to play with.">
-                        <button type="submit" [disabled]="this.playlistLink.invalid">Accept</button>
+                        <input type="text" [formControl]="this.playlistLink" placeholder="Enter full link to the playlist, you want to play with.">
+                        <button type="submit" [disabled]="this.playlistLink.invalid"> Accept </button>
                     </form>
                 </td> 
             }

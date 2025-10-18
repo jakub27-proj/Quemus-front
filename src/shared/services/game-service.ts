@@ -26,4 +26,9 @@ export class GameService {
     .set('playlist_ID', playlist_ID);
     return this.http.post<Game>("/api/game/setplaylist", null, {params});
    }
+   resetPlaylist(game_ID: number){
+    let params = new HttpParams()
+    .set('game_ID', game_ID);
+    return this.http.get<Game>("/api/game/resetplaylist", {params});
+   }
 }
