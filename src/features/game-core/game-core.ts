@@ -22,7 +22,7 @@ export class GameCore{
   private route = inject(ActivatedRoute);
   game: Game = {} as Game;
   player: Player = {} as Player;
-  songs4: (PlaylistedTrack<Track> | null)[] = [];
+  songsViewList: (PlaylistedTrack<Track> | null)[] = [];
   index: number = 0;
 
   ngOnInit() {
@@ -34,7 +34,7 @@ export class GameCore{
       tap(game => {
         this.game = game;
         this.player = this.findCurrentPlayersTurn();
-        this.songs4 = this.getCenteredSongSlots();
+        this.songsViewList = this.getCenteredSongSlots();
       }),
       switchMap(game => this.actionService.setNextSongToGuess(game.game_ID))
     ).subscribe( value => {
@@ -50,19 +50,28 @@ export class GameCore{
   }
 
   getCenteredSongSlots(): (PlaylistedTrack<Track> | null)[] {
-    console.log(this.player?.songsList)
-    const maxSlots = 4;
-    const songs = this.player?.songsList ?? [];
-    const filled = songs.slice(this.index, this.index + maxSlots);
-    const emptySlots = maxSlots - filled.length;
+    let songs:(PlaylistedTrack<Track> | null)[] = (this.player?.songsList ?? []).slice();
+    songs.unshift(null,null);
+    songs.push(null,null)
+    console.log("VIew:")
+    console.log(songs)
+    return songs;
+  }
+  goLeft() {
+    this.index -= 1;
+  }
 
-    const leftPadding = Math.floor(emptySlots / 2);
-    const rightPadding = emptySlots - leftPadding;
+  goRight() {
+    this.index += 1;
+  }
 
-    return [
-      ...Array(leftPadding).fill(null),
-      ...filled,
-      ...Array(rightPadding).fill(null)
-    ];
+  validateLeft() {
+    if(this.index == 0) return true;
+    return false;
+  }
+
+  validateRight() {
+    if(this.index == this.songsViewList.length - 4) return true;
+    return false;
   }
 }
