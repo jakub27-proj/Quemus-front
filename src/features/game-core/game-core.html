@@ -1,1 +1,6 @@
-<h1>Player Turn: {{findCurrentPlayersTurn()}}</h1>
+<h1>Player Turn: {{player.name}}</h1>
+@for (song of player.songsList; track $index){
+    <app-song-card [song]="song.track" [isHidden]="false" class="songList"></app-song-card>
+
+}
+

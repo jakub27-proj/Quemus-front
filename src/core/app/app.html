@@ -1,8 +1,8 @@
-<div class="button_div">
-    <h1><b>QueMus</b></h1>
-    @if (isInTheMenu) {
-    <button class="big-buttons" (click)="goTo('true')">Online</button>
-    <button class="big-buttons" (click)="goTo('false')">Offline</button>
-    }
-</div>
+@if (isInTheMenu) {
+    <div class="button_div">
+        <h1><b>QueMus</b></h1>
+        <button class="big-buttons" (click)="goTo('true')">Online</button>
+        <button class="big-buttons" (click)="goTo('false')">Offline</button>
+    </div>
+}
 <router-outlet></router-outlet>

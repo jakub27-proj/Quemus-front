@@ -12,27 +12,75 @@ export class SpotifyPlayerService {
   http: HttpClient = inject(HttpClient);
 
   async init() {
-    const token = await this.fetchAccessToken();
+  await this.loadSpotifySDK();
 
+  if (window.Spotify) {
+    this.initializePlayer();
+  } else {
     window.onSpotifyWebPlaybackSDKReady = () => {
-      this.player = new window.Spotify.Player({
-        name: 'QueMus Spotify Player',
-        getOAuthToken: async (cb: (token: string) => void) => {
-          const token = await this.fetchAccessToken();
-          cb(token);
-        },
-        volume: 0.5,
-      });
-
-      this.player.addListener('ready', ({ device_id }: any) => {
-        console.log('✅ Player ready:', device_id);
-        this.deviceId = device_id;
-        this.isReady$.next(true);
-      });
-
-      this.player.connect();
+      this.initializePlayer();
     };
   }
+}
+
+private async initializePlayer() {
+  const token = await this.fetchAccessToken();
+
+  this.player = new window.Spotify.Player({
+    name: 'QueMus Spotify Player',
+    getOAuthToken: async (cb: (token: string) => void) => {
+      const token = await this.fetchAccessToken();
+      cb(token);
+    },
+    volume: 0.5,
+  });
+
+  this.player.addListener('ready', ({ device_id }: any) => {
+    console.log('✅ Player ready:', device_id);
+    this.deviceId = device_id;
+    this.isReady$.next(true);
+  });
+
+  this.player.addListener('initialization_error', ({ message }: { message: string }) => {
+    console.error('❌ Initialization error:', message);
+  });
+
+  this.player.addListener('authentication_error', ({ message }: { message: string }) => {
+    console.error('❌ Authentication error:', message);
+  });
+
+  this.player.addListener('account_error', ({ message }: { message: string }) => {
+    console.error('❌ Account error:', message);
+  });
+
+  this.player.addListener('playback_error', ({ message }: { message: string }) => {
+    console.error('❌ Playback error:', message);
+  });
+
+  this.player.connect().then((success: any) => {
+    console.log('🔌 connect() result:', success ?? '');
+  });
+}
+
+private async loadSpotifySDK(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const existingScript = document.querySelector('script[src="https://sdk.scdn.co/spotify-player.js"]');
+    if (existingScript) {
+      resolve();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://sdk.scdn.co/spotify-player.js';
+    script.onload = () => resolve();
+    script.onerror = (err) => {
+      console.error('❌ Błąd ładowania SDK:', err);
+      reject(err);
+    };
+    document.body.appendChild(script);
+  });
+}
+
 
   async play(uri: string) {
   if (!this.deviceId) throw new Error('Player not ready');
