@@ -15,9 +15,6 @@ export class SongCard {
   isHidden = input<boolean | undefined>();
   spotifyPlayerService: SpotifyPlayerService = inject(SpotifyPlayerService);
   
-  constructor(){
-    this.spotifyPlayerService.init()
-  }
   
   ngOnInit(){
     console.log(this.song())

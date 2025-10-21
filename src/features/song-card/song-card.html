@@ -1,18 +1,23 @@
-<mat-card class="square-card" (click)="this.spotifyPlayerService.play(song()?.uri ?? '')">
     @if(!isHidden()){
-        <mat-card-header>
-                <mat-card-title>{{song()?.name}}</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-            <p>{{song()?.album?.release_date?.substring(0,4)}}</p>
-        </mat-card-content>
-        <mat-card-subtitle>
-            @for (artist of song()?.artists; track $index) {
-                <p>{{artist.name}}</p>
-            }
-        </mat-card-subtitle>
+        <mat-card class="square-card">
+            <mat-card-header>
+                    <mat-card-title>{{song()?.name}}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+                <p>{{song()?.album?.release_date?.substring(0,4)}}</p>
+            </mat-card-content>
+            <mat-card-subtitle>
+                @for (artist of song()?.artists; track $index) {
+                    <p>{{artist.name}}</p>
+                }
+            </mat-card-subtitle>
+        </mat-card>     
     }@else{
-        <mat-card-content>?</mat-card-content>
+        <mat-card class="square-card" (click)="this.spotifyPlayerService.play(song()?.uri ?? '')">
+            <mat-card-header class="guess-font">
+                <p>?<p>
+            </mat-card-header>
+        </mat-card> 
     }
-</mat-card>
+
    

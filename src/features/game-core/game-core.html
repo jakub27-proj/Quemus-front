@@ -1,6 +1,15 @@
 <h1>Player Turn: {{player.name}}</h1>
-@for (song of player.songsList; track $index){
-    <app-song-card [song]="song.track" [isHidden]="false" class="songList"></app-song-card>
-
-}
+<h1>Current tokens: {{player.specialTokens}}</h1>
+<div class="songList">
+    @for (song of songs4; track $index){
+        @if (song) {
+            <app-song-card [song]="song.track" [isHidden]="false"></app-song-card>
+        } @else {
+            <div class="empty-slot"></div>
+        }
+    }
+</div>
+<div class="songList"> 
+    <app-song-card [song]="game.currentSong" [isHidden]="true"></app-song-card> 
+</div>
 
