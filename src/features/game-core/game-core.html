@@ -11,7 +11,14 @@
     }
     <button (click)="goRight()" [disabled]="validateRight()">&gt;</button>
 </div>
-<div class="songList"> 
+<div class="unknown-song"> 
+    <div class="triangle-up"></div>
     <app-song-card [song]="game.currentSong" [isHidden]="true"></app-song-card> 
+    <form>
+        <input type="text" [formControl]="this.guess" placeholder="Guess song name or one of the authors">
+        <button type="submit" [disabled]="isFormValid()"> Guess </button>
+    </form>
 </div>
-
+<div class="decision-bar">
+    <button> Place card</button>
+</div>

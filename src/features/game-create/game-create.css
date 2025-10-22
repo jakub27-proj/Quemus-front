@@ -23,24 +23,6 @@ td {
     padding: 1% 1% 1% 1%;
 }
 
-input {
-    margin-right: 4%;
-    width: 80%;
-    height: 90%;
-    border: none;
-}
-
-input:placeholder {
-    color: lightgray;
-}
-
-form{
-    height: 100%;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;    
-}
 
 button{
     background-color: var(--accent-color);

@@ -8,10 +8,11 @@ import { SongCard } from "../song-card/song-card";
 import { ActionService } from '../services/action-service';
 import { switchMap, tap } from 'rxjs';
 import { PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-game-core',
-  imports: [SongCard],
+  imports: [SongCard, ReactiveFormsModule],
   templateUrl: './game-core.html',
   styleUrl: './game-core.css'
 })
@@ -24,6 +25,7 @@ export class GameCore{
   player: Player = {} as Player;
   songsViewList: (PlaylistedTrack<Track> | null)[] = [];
   index: number = 0;
+  guess = new FormControl('', Validators.required);
 
   ngOnInit() {
     this.spotifyPlayerService.init();
@@ -48,6 +50,11 @@ export class GameCore{
     }
     return {} as Player;
   }
+
+  isFormValid(){
+    return this.guess.invalid;
+  }
+  
 
   getCenteredSongSlots(): (PlaylistedTrack<Track> | null)[] {
     let songs:(PlaylistedTrack<Track> | null)[] = (this.player?.songsList ?? []).slice();

@@ -44,7 +44,25 @@ img {
     display: block;
 }
 
+form{
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;    
+}
+
+input {
+    margin-right: 4%;
+    width: 80%;
+    height: 90%;
+    border: none;
+}
+
+input:placeholder {
+    color: lightgray;
+}
+
 
 
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
