@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, ViewChild} from '@angular/core';
+import {Component, ElementRef, inject, OnInit, ViewChild} from '@angular/core';
 import { SpotifyPlayerService } from '../services/spotify-player-service';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '../../core/models/game';
@@ -17,7 +17,7 @@ import { SongWrapper } from '../models/song-wrapper';
   templateUrl: './game-core.html',
   styleUrl: './game-core.css'
 })
-export class GameCore{
+export class GameCore implements OnInit {
   @ViewChild('songList') songListRef!: ElementRef;
   @ViewChild('unknownSong') unknownSongRef!: ElementRef;
 
@@ -27,7 +27,7 @@ export class GameCore{
   private route = inject(ActivatedRoute);
   game: Game = {} as Game;
   player: Player = {} as Player;
-  songsViewList: (PlaylistedTrack<Track> | null)[] = [];
+  songsViewList: (SongWrapper | null)[] = [];
   index: number = 0;
   guess = new FormControl('', Validators.required);
 
@@ -47,7 +47,7 @@ export class GameCore{
       this.game.currentSong = value;
     });
   }
-  
+
   findCurrentPlayersTurn(): Player{
     for(const player of this.game.players){
       if (player.hasTurn) return player
@@ -91,8 +91,8 @@ export class GameCore{
       }
     ).onfinish = () => {
       const newSong: SongWrapper = {
-        ...this.game.currentSong!, 
-        isHidden: false,
+        ...this.game.currentSong!,
+        isHidden: true,
         backgroundColor: 'var(--accent-color)'
       };
       document.body.removeChild(clone);
@@ -100,7 +100,7 @@ export class GameCore{
       this.game.currentSong = null;
     };
   }
-  
+
 
   getCenteredSongSlots(): (PlaylistedTrack<Track> | null)[] {
     let songs:(PlaylistedTrack<Track> | null)[] = (this.player?.songsList ?? []).slice();

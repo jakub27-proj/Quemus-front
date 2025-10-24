@@ -4,17 +4,17 @@
     <button (click)="goLeft()" [disabled]="validateLeft()">&lt;</button>
     @for (song of songsViewList.slice(index, index + 4); track $index){
         @if (song) {
-            <app-song-card [song]="song.track" [isHidden]="false"></app-song-card>
+            <app-song-card [song]="song.track" [isHidden]="song.isHidden ?? false"></app-song-card>
         } @else {
             <div class="empty-slot"></div>
         }
     }
     <button (click)="goRight()" [disabled]="validateRight()">&gt;</button>
 </div>
-<div class="unknown-song" #unknownSong> 
+<div class="unknown-song" #unknownSong>
     @if(game.currentSong){
         <div class="triangle-up"></div>
-        <app-song-card [song]="game.currentSong.track" [isHidden]="true"></app-song-card> 
+        <app-song-card [song]="game.currentSong.track" [isHidden]="true"></app-song-card>
     }
     @else {
         <div class="empty-slot"></div>
