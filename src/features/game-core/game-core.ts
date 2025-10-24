@@ -1,4 +1,4 @@
-import { Component, inject} from '@angular/core';
+import { Component, ElementRef, inject, ViewChild} from '@angular/core';
 import { SpotifyPlayerService } from '../services/spotify-player-service';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '../../core/models/game';
@@ -9,6 +9,7 @@ import { ActionService } from '../services/action-service';
 import { switchMap, tap } from 'rxjs';
 import { PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { SongWrapper } from '../models/song-wrapper';
 
 @Component({
   selector: 'app-game-core',
@@ -17,6 +18,9 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
   styleUrl: './game-core.css'
 })
 export class GameCore{
+  @ViewChild('songList') songListRef!: ElementRef;
+  @ViewChild('unknownSong') unknownSongRef!: ElementRef;
+
   spotifyPlayerService: SpotifyPlayerService = inject(SpotifyPlayerService);
   gameService: GameService = inject(GameService);
   actionService: ActionService = inject(ActionService);
@@ -54,13 +58,55 @@ export class GameCore{
   isFormValid(){
     return this.guess.invalid;
   }
+
+  placeCard(){
+    const unknownCard = this.unknownSongRef.nativeElement.querySelector('app-song-card');
+    const targetContainer = this.songListRef.nativeElement;
+
+    if (!unknownCard || !targetContainer) return;
+
+    const rect1 = unknownCard.getBoundingClientRect();
+    const rect2 = targetContainer.getBoundingClientRect();
+
+    const clone = unknownCard.cloneNode(true) as HTMLElement;
+    document.body.appendChild(clone);
+
+    clone.style.position = 'absolute';
+    clone.style.top = rect1.top + 'px';
+    clone.style.left = rect1.left + 'px';
+    clone.style.zIndex = '1000';
+    clone.style.margin = '0';
+    clone.style.transition = 'transform 0.5s ease-in-out';
+
+    const dy = (rect2.top + rect2.height / 2) - (rect1.top + rect1.height / 2);
+
+    clone.animate(
+      [
+        { transform: 'translate(0, 0)', opacity: 1 },
+        { transform: `translateY(${dy}px)`, opacity: 0.8 }
+      ],
+      {
+        duration: 700,
+        easing: 'ease-in-out'
+      }
+    ).onfinish = () => {
+      const newSong: SongWrapper = {
+        ...this.game.currentSong!, 
+        isHidden: false,
+        backgroundColor: 'var(--accent-color)'
+      };
+      document.body.removeChild(clone);
+      this.songsViewList.splice(this.index + 2, 0, newSong);
+      this.game.currentSong = null;
+    };
+  }
   
 
   getCenteredSongSlots(): (PlaylistedTrack<Track> | null)[] {
     let songs:(PlaylistedTrack<Track> | null)[] = (this.player?.songsList ?? []).slice();
     songs.unshift(null,null);
     songs.push(null,null)
-    console.log("VIew:")
+    console.log("View:")
     console.log(songs)
     return songs;
   }

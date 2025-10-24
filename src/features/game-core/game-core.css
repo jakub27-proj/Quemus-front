@@ -50,6 +50,7 @@ button:hover {
 }
 input {
     width: 50%;
+    height: 28px;
 }
 .decision-bar {
     display: flex;

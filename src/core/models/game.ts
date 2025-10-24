@@ -1,12 +1,12 @@
 import { Player } from "./player";
-import { Playlist, Track } from '@spotify/web-api-ts-sdk';
+import { Playlist, PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
 
 export interface Game{
     game_ID: number,
     players: Player[],
     turnsLeft: number,
     playlist: Playlist,
-    currentSong: Track
+    currentSong: PlaylistedTrack<Track> | null
     hasStarted: boolean,
     isOnline: boolean,
     canJoin: boolean
