@@ -13,4 +13,28 @@ export class ActionService {
     .set('game_ID', game_ID);
     return this.http.get<PlaylistedTrack<Track>>("/api/action/setsong", {params})
    }
+   
+   checkTitle(guess: string, game_ID: number, player_ID: number){
+    let params = new HttpParams()
+    .set('game_ID', game_ID)
+    .set('player_ID', player_ID)
+    .set('title', guess);
+    return this.http.get<PlaylistedTrack<Track>>("/api/action/check/title", {params: params, responseType: 'text' as 'json'});
+   }
+
+   checkArtist(guess: string, game_ID: number, player_ID: number){
+    let params = new HttpParams()
+    .set('game_ID', game_ID)
+    .set('player_ID', player_ID)
+    .set('name', guess);
+    return this.http.get<PlaylistedTrack<Track>>("/api/action/check/artist", {params: params, responseType: 'text' as 'json'});
+   }
+
+   checkSong(index: number, game_ID: number, player_ID: number){
+    let params = new HttpParams()
+    .set('game_ID', game_ID)
+    .set('player_ID', player_ID)
+    .set('index', index);
+    return this.http.get<PlaylistedTrack<Track>>("/api/action/check/song", {params});
+   }
 }

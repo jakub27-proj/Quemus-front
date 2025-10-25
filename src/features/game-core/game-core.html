@@ -19,9 +19,9 @@
     @else {
         <div class="empty-slot"></div>
     }
-    <form>
-        <input type="text" [formControl]="this.guess" placeholder="Guess song name or one of the authors">
-        <button type="submit" [disabled]="isFormValid()"> Guess </button>
+    <form (submit)="checkTitleOrArtist()">
+        <input type="text" [formControl]="guess" placeholder="Guess song name or one of the authors">
+        <button type="submit" [disabled]="!guess.value || isGuessButtonDisabled">Guess</button>
     </form>
 </div>
 <div class="decision-bar">

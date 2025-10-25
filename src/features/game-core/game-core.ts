@@ -8,12 +8,12 @@ import { SongCard } from "../song-card/song-card";
 import { ActionService } from '../services/action-service';
 import { switchMap, tap } from 'rxjs';
 import { PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SongWrapper } from '../models/song-wrapper';
 
 @Component({
   selector: 'app-game-core',
-  imports: [SongCard, ReactiveFormsModule],
+  imports: [SongCard, ReactiveFormsModule, FormsModule ],
   templateUrl: './game-core.html',
   styleUrl: './game-core.css'
 })
@@ -30,6 +30,7 @@ export class GameCore implements OnInit {
   songsViewList: (SongWrapper | null)[] = [];
   index: number = 0;
   guess = new FormControl('', Validators.required);
+  isGuessButtonDisabled: boolean = false;
 
   ngOnInit() {
     this.spotifyPlayerService.init();
@@ -99,6 +100,24 @@ export class GameCore implements OnInit {
       this.songsViewList.splice(this.index + 2, 0, newSong);
       this.game.currentSong = null;
     };
+  }
+  checkTitleOrArtist() {
+    const player = this.findCurrentPlayersTurn();
+    this.isGuessButtonDisabled = true;
+    this.actionService.checkTitle(this.guess.value ?? "", this.game.game_ID, player.id).subscribe(value => {
+      if(value) {
+        console.log("title guess: " + value)
+        player.specialTokens = player.specialTokens + 1;
+      }
+      else{
+        this.actionService.checkArtist(this.guess.value ?? "", this.game.game_ID, player.id).subscribe(value => {
+          if(value) {
+            console.log("artist guess: " + value)
+            player.specialTokens = player.specialTokens + 1;
+          }
+        })
+      }
+    })
   }
 
 
