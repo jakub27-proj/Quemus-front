@@ -2,8 +2,9 @@ import { Component, inject } from '@angular/core';
 import { GameService } from '../services/game-service';
 import { Game } from '../../core/models/game';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AbstractControl, FormControl, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { PlayerBinding } from '../models/player-binding';
 
 @Component({
   selector: 'app-game-create',
@@ -16,12 +17,15 @@ export class CreateGame {
   private gameService: GameService = inject(GameService);
   private route = inject(ActivatedRoute);
   router: Router = inject(Router);
-  playerName = new FormControl('', Validators.required);
-  playlistLink = new FormControl('', [Validators.required, playlistLinkValidator()]);
+  playerForm = new FormGroup({
+    name: new FormControl('', [Validators.required,this.nameValidator()]),
+    binding: new FormControl('', [Validators.required, this.bindingValidator()]) 
+  });
+  playlistLink = new FormControl('', [Validators.required, this.playlistLinkValidator()]);
   sanitizer = inject(DomSanitizer);
   safeUrl: SafeUrl = "";
   game: Game = {} as Game;
-
+  bindings: PlayerBinding[] = [];
 
   ngOnInit(){
     const param = this.route.snapshot.paramMap.get('isonline');
@@ -34,9 +38,14 @@ export class CreateGame {
   }
 
   join(){
-    this.gameService.joinGame(this.playerName.value ?? "", this.game.game_ID).subscribe(value => {
+    const name = this.playerForm.get('name')?.value ?? "";
+    this.gameService.joinGame(name, this.game.game_ID).subscribe(value => {
       console.log("Join Game: " + value);
+      this.bindings.push({name: name, key: this.playerForm.get('binding')?.value ?? ""})
+      sessionStorage.setItem('bindings', JSON.stringify(this.bindings)) 
       this.game = value;
+      this.playerForm.get('name')?.setValue("");
+      this.playerForm.get('binding')?.setValue("");
     })
   }
 
@@ -57,6 +66,7 @@ export class CreateGame {
       console.log("Playlist: " + this.game.playlist)
     })
   }
+
   setImage(url: string) {
     if(!url.startsWith("https")) return;
     this.safeUrl = this.sanitizer.bypassSecurityTrustUrl(url);
@@ -69,9 +79,40 @@ export class CreateGame {
       this.router.navigate([`game/${this.game.game_ID}`])
     );
   }
-}
 
-export function playlistLinkValidator(): ValidatorFn {
+  checkIfNameAlreadyExists(): boolean{
+     for(const player of this.game.players){
+          if (player.name === this.playerForm.value) return true;
+        }
+        return false;
+  }
+
+  captureKey(event: KeyboardEvent) {
+  event.preventDefault();
+  const key = event.key;
+  this.playerForm.get('binding')?.setValue(key);
+
+  console.log('Przypisano klawisz:', key);
+  } 
+
+  bindingValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value?.trim();
+    if (!value) return null;
+    const alreadyUsed = this.bindings.some(playerBind => playerBind.key === value);
+    return alreadyUsed ? { bindingTaken: true } : null;
+    };
+  }
+
+  nameValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value?.trim();
+    if (!value) return null;
+    const alreadyUsed = this.game.players.some(player => player.name === value);
+    return alreadyUsed ? { nameTaken: true } : null;
+  };
+  }
+  playlistLinkValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value = control.value?.trim();
     if (!value) return null;
@@ -80,6 +121,6 @@ export function playlistLinkValidator(): ValidatorFn {
 
     const valid = spotifyPattern.test(value);
     return valid ? null : { invalidPlaylistLink: true };
-  };
+  };}
 }
 

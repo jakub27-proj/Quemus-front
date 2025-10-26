@@ -1,6 +1,10 @@
 .square-card {
-    height: 180px;
+    min-height: 180px;
     width: 180px;
+    max-height: 210px;
+    border-color: var(--text-color);
+    border-width: 2px;
+    border-style: solid;
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     flex-direction: column;

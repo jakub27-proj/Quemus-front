@@ -6,14 +6,16 @@ import { GameService } from '../services/game-service';
 import { Player } from '../../core/models/player';
 import { SongCard } from "../song-card/song-card";
 import { ActionService } from '../services/action-service';
-import { switchMap, tap } from 'rxjs';
+import { of, switchMap, tap } from 'rxjs';
 import { PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SongWrapper } from '../models/song-wrapper';
+import { PlayerBinding } from '../models/player-binding';
+import { PlayerView } from "../player-view/player-view";
 
 @Component({
   selector: 'app-game-core',
-  imports: [SongCard, ReactiveFormsModule, FormsModule ],
+  imports: [SongCard, ReactiveFormsModule, FormsModule, PlayerView],
   templateUrl: './game-core.html',
   styleUrl: './game-core.css'
 })
@@ -26,21 +28,22 @@ export class GameCore implements OnInit {
   actionService: ActionService = inject(ActionService);
   private route = inject(ActivatedRoute);
   game: Game = {} as Game;
-  player: Player = {} as Player;
+  currentPlayer: Player = {} as Player;
   songsViewList: (SongWrapper | null)[] = [];
   index: number = 0;
   guess = new FormControl('', Validators.required);
   isGuessButtonDisabled: boolean = false;
+  bindings: PlayerBinding[] = [];
 
   ngOnInit() {
     this.spotifyPlayerService.init();
-
+    this.bindings = JSON.parse(sessionStorage.getItem('bindings') || '[]') as PlayerBinding[];
     const gameId = Number(this.route.snapshot.paramMap.get('id'));
 
     this.gameService.getGameByID(gameId).pipe(
       tap(game => {
         this.game = game;
-        this.player = this.findCurrentPlayersTurn();
+        this.currentPlayer = this.findCurrentPlayersTurn();
         this.songsViewList = this.getCenteredSongSlots();
       }),
       switchMap(game => this.actionService.setNextSongToGuess(game.game_ID))
@@ -80,7 +83,7 @@ export class GameCore implements OnInit {
     clone.style.transition = 'transform 0.5s ease-in-out';
 
     const dy = (rect2.top + rect2.height / 2) - (rect1.top + rect1.height / 2);
-
+    unknownCard.style.visibility = 'hidden';
     clone.animate(
       [
         { transform: 'translate(0, 0)', opacity: 1 },
@@ -102,27 +105,36 @@ export class GameCore implements OnInit {
     };
   }
   checkTitleOrArtist() {
-    const player = this.findCurrentPlayersTurn();
-    this.isGuessButtonDisabled = true;
-    this.actionService.checkTitle(this.guess.value ?? "", this.game.game_ID, player.id).subscribe(value => {
-      if(value) {
-        console.log("title guess: " + value)
-        player.specialTokens = player.specialTokens + 1;
-      }
-      else{
-        this.actionService.checkArtist(this.guess.value ?? "", this.game.game_ID, player.id).subscribe(value => {
-          if(value) {
-            console.log("artist guess: " + value)
-            player.specialTokens = player.specialTokens + 1;
-          }
-        })
+  const player = this.findCurrentPlayersTurn();
+  this.isGuessButtonDisabled = true;
+
+  this.actionService.checkTitle(this.guess.value ?? "", this.game.game_ID, player.id).pipe(
+    switchMap(value => {
+      console.log("title guess:", value);
+      if (value) {
+        player.specialTokens += 1;
+        return of(false);
+      } else {
+        return this.actionService.checkArtist(this.guess.value ?? "", this.game.game_ID, player.id);
       }
     })
+  ).subscribe(value => {
+    if (value) {
+      console.log("artist guess:", value);
+      player.specialTokens += 1;
+    }
+  });
+  }
+  
+  checkIfPlayerIsHere(): boolean {
+    if(this.bindings.some(player => player.name === this.currentPlayer.name)) {
+      return true;
+    }
+    return false;
   }
 
-
   getCenteredSongSlots(): (PlaylistedTrack<Track> | null)[] {
-    let songs:(PlaylistedTrack<Track> | null)[] = (this.player?.songsList ?? []).slice();
+    let songs:(PlaylistedTrack<Track> | null)[] = (this.currentPlayer?.songsList ?? []).slice();
     songs.unshift(null,null);
     songs.push(null,null)
     console.log("View:")

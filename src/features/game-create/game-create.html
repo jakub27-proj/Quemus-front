@@ -1,13 +1,13 @@
 @if (this.game) {
     <table>
         <tr>
-            <th colspan="2">Game ID</th>
+            <th colspan="3">Game ID</th>
         </tr>
         <tr>
-            <td colspan="2"> {{this.game.game_ID}}</td>
+            <td colspan="3"> {{this.game.game_ID}}</td>
         </tr>
         <tr>
-            <th colspan="2"> Playlist </th>
+            <th colspan="3"> Playlist </th>
         </tr>
         <tr>
             @if(this.game.playlist != null){
@@ -29,19 +29,20 @@
             }
         </tr>
         <tr>
-            <th colspan="2"> Players </th>
+            <th colspan="3"> Players </th>
         </tr>
         @for(player of this.game.players; track $index){
             <tr>
-                <td colspan="2">{{player.name}}</td>
+                <td colspan="3">{{player.name}}</td>
             </tr>
         }
         @if (!this.game.isOnline) {
             <tr>
-                <td colspan="2">
-                    <form (submit)="join()">
-                        <input type="text" [formControl]="this.playerName" placeholder="Enter name">
-                        <button type="submit" [disabled]="this.playerName.invalid">Add</button>
+                <td colspan="3">
+                    <form (submit)="join()" [formGroup]="playerForm">  
+                            <input type="text" formControlName="name" placeholder="Enter name"/>
+                            <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
+                            <button type="submit" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()">Add</button>
                     </form>
                 </td>
             </tr>

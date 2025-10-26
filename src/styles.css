@@ -26,6 +26,8 @@ button:hover {
 }
 
 body{
+    background-image: url('/background.png');
+    background-repeat: repeat;
     color: var(--text-color);
     background-color: var(--primary-color);
     font-family: sans-serif;

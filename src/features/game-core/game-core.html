@@ -1,5 +1,3 @@
-<h1>Player Turn: {{player.name}}</h1>
-<h1>Current tokens: {{player.specialTokens}}</h1>
 <div class="songList" #songList>
     <button (click)="goLeft()" [disabled]="validateLeft()">&lt;</button>
     @for (song of songsViewList.slice(index, index + 4); track $index){
@@ -19,13 +17,22 @@
     @else {
         <div class="empty-slot"></div>
     }
+    @if(checkIfPlayerIsHere()){
     <form (submit)="checkTitleOrArtist()">
         <input type="text" [formControl]="guess" placeholder="Guess song name or one of the authors">
         <button type="submit" [disabled]="!guess.value || isGuessButtonDisabled">Guess</button>
     </form>
+    }
 </div>
-<div class="decision-bar">
-    @if(game.currentSong) {
-        <button (click)="placeCard()"> Place card</button>
+@if (checkIfPlayerIsHere()) {
+    <div class="decision-bar">
+        @if(game.currentSong) {
+            <button (click)="placeCard()"> Place card</button>
+        }
+    </div>
+}
+<div class="songList">
+    @for (player of this.game.players; track $index) {
+        <app-player-view [player]="player"></app-player-view>  
     }
 </div>
