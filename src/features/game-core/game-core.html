@@ -10,25 +10,26 @@
     <button (click)="goRight()" [disabled]="validateRight()">&gt;</button>
 </div>
 <div class="unknown-song" #unknownSong>
+    <div class="triangle-up"></div>
     @if(game.currentSong){
-        <div class="triangle-up"></div>
         <app-song-card [song]="game.currentSong.track" [isHidden]="true"></app-song-card>
     }
     @else {
         <div class="empty-slot"></div>
     }
-    @if(checkIfPlayerIsHere()){
+    @if(checkIfPlayerIsHere() && game.currentSong && currentPlayer.hasTurn){
     <form (submit)="checkTitleOrArtist()">
         <input type="text" [formControl]="guess" placeholder="Guess song name or one of the authors">
         <button type="submit" [disabled]="!guess.value || isGuessButtonDisabled">Guess</button>
     </form>
     }
 </div>
-@if (checkIfPlayerIsHere()) {
+@if (checkIfPlayerIsHere() && currentPlayer.hasTurn) {
     <div class="decision-bar">
         @if(game.currentSong) {
             <button (click)="placeCard()"> Place card</button>
         }
+        @if (isWaitingForTokenUsage) {}
     </div>
 }
 <div class="songList">

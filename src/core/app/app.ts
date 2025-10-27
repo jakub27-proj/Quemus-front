@@ -21,7 +21,6 @@ export class App {
   }
   goTo(route: string){
     this.router.navigate([`online/${route}`]);
-  
   }
 
 }

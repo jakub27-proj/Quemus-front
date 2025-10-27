@@ -5,6 +5,7 @@ body {
     font-size: 50px;
 }
 .spotify {
+    margin-top: 15%;
     display: flex;
     background-color: #121212;
     color: white;
@@ -31,7 +32,7 @@ button {
     background-color: #1ED760;
     color: #121212;
     width: 50%;
-    height: 35%;
+    height: 20%;
     border: 0;
     margin-bottom: 1rem;
     border-radius: 10px;

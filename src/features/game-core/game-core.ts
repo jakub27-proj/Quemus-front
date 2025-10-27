@@ -12,6 +12,7 @@ import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { SongWrapper } from '../models/song-wrapper';
 import { PlayerBinding } from '../models/player-binding';
 import { PlayerView } from "../player-view/player-view";
+import { GameAction } from '../models/game-action';
 
 @Component({
   selector: 'app-game-core',
@@ -34,6 +35,8 @@ export class GameCore implements OnInit {
   guess = new FormControl('', Validators.required);
   isGuessButtonDisabled: boolean = false;
   bindings: PlayerBinding[] = [];
+  isWaitingForTokenUsage: boolean = false;
+  actionList: GameAction[] = [];
 
   ngOnInit() {
     this.spotifyPlayerService.init();
@@ -101,6 +104,7 @@ export class GameCore implements OnInit {
       };
       document.body.removeChild(clone);
       this.songsViewList.splice(this.index + 2, 0, newSong);
+      this.actionList.push({player: this.currentPlayer, index: this.index + 2})
       this.game.currentSong = null;
     };
   }
@@ -125,7 +129,6 @@ export class GameCore implements OnInit {
     }
   });
   }
-  
   checkIfPlayerIsHere(): boolean {
     if(this.bindings.some(player => player.name === this.currentPlayer.name)) {
       return true;
@@ -157,5 +160,9 @@ export class GameCore implements OnInit {
   validateRight() {
     if(this.index == this.songsViewList.length - 4) return true;
     return false;
+  }
+
+  placeToken() {
+    this.actionService.useToken(this.index, this.game.game_ID, this.currentPlayer.id).subscribe();
   }
 }

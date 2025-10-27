@@ -1,0 +1,7 @@
+.circle {
+  width: 180px;
+  height: 180px;
+  background-color: goldenrod;
+  color: var(--text2-color);
+  border-radius: 50%;
+}

@@ -40,6 +40,18 @@ export class ActionService {
     .set('game_ID', game_ID)
     .set('player_ID', player_ID)
     .set('index', index);
-    return this.http.get<PlaylistedTrack<Track>>("/api/action/check/song", {params});
+    return this.http.get<string>("/api/action/check/song", {params: params, responseType: 'text' as 'json'}).pipe(
+    map(response => response === 'true')
+    );
+   }
+
+   useToken(index: number, game_ID: number, player_ID: number){
+    let params = new HttpParams()
+    .set('game_ID', game_ID)
+    .set('player_ID', player_ID)
+    .set('index', index);
+    return this.http.get<string>("/api/action/use/token", {params: params, responseType: 'text' as 'json'}).pipe(
+    map(response => response === 'true')
+    );
    }
 }
