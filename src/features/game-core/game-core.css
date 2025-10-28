@@ -22,14 +22,13 @@ button {
     width: 100px;
     height: 30px;
     border-color: white;
-    border-radius: 2px;
+    border-radius: 4px;
 }
 button:disabled {
     background-color: grey;
 }
 button:hover {
-    border-color: var(--accent-color);
-    border-radius: 2px;
+    background-color: var(--accent2-color);
 }
 .unknown-song {
     display: flex;

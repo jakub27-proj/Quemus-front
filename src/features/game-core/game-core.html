@@ -2,7 +2,11 @@
     <button (click)="goLeft()" [disabled]="validateLeft()">&lt;</button>
     @for (song of songsViewList.slice(index, index + 4); track $index){
         @if (song) {
-            <app-song-card [song]="song.track" [isHidden]="song.isHidden ?? false"></app-song-card>
+            @if(song.songWrapper){
+                <app-song-card [song]="song.songWrapper.track" [isHidden]="song.songWrapper.isHidden"></app-song-card>
+            }@else if(song.player) {
+                <app-game-token [player]="song.player"></app-game-token>
+            }
         } @else {
             <div class="empty-slot"></div>
         }
@@ -13,8 +17,9 @@
     <div class="triangle-up"></div>
     @if(game.currentSong){
         <app-song-card [song]="game.currentSong.track" [isHidden]="true"></app-song-card>
-    }
-    @else {
+    }@else if (isWaitingForTokenUsage) {
+        <app-game-token [player]="this.currentPlayer"></app-game-token>
+    }@else {
         <div class="empty-slot"></div>
     }
     @if(checkIfPlayerIsHere() && game.currentSong && currentPlayer.hasTurn){
@@ -24,14 +29,14 @@
     </form>
     }
 </div>
-@if (checkIfPlayerIsHere() && currentPlayer.hasTurn) {
-    <div class="decision-bar">
-        @if(game.currentSong) {
-            <button (click)="placeCard()"> Place card</button>
-        }
-        @if (isWaitingForTokenUsage) {}
-    </div>
-}
+<div class="decision-bar">
+    @if(game.currentSong && checkIfPlayerIsHere() && currentPlayer.hasTurn) {
+        <button (click)="placeCardOrToken('app-song-card', true)">Place card</button>
+    }@else if (isWaitingForTokenUsage) {
+        <button (click)="placeCardOrToken('app-game-token', false)">Place Token</button>
+    }
+</div>
+
 <div class="songList">
     @for (player of this.game.players; track $index) {
         <app-player-view [player]="player"></app-player-view>  

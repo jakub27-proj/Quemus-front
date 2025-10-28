@@ -1,4 +1,4 @@
-import {Component, ElementRef, inject, OnInit, ViewChild} from '@angular/core';
+import {Component, ElementRef, inject, OnDestroy, OnInit, Renderer2, ViewChild} from '@angular/core';
 import { SpotifyPlayerService } from '../services/spotify-player-service';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '../../core/models/game';
@@ -13,14 +13,16 @@ import { SongWrapper } from '../models/song-wrapper';
 import { PlayerBinding } from '../models/player-binding';
 import { PlayerView } from "../player-view/player-view";
 import { GameAction } from '../models/game-action';
+import { BoardObject } from '../models/board-object';
+import { GameToken } from '../token/game-token';
 
 @Component({
   selector: 'app-game-core',
-  imports: [SongCard, ReactiveFormsModule, FormsModule, PlayerView],
+  imports: [SongCard, ReactiveFormsModule, FormsModule, PlayerView, GameToken],
   templateUrl: './game-core.html',
   styleUrl: './game-core.css'
 })
-export class GameCore implements OnInit {
+export class GameCore implements OnInit, OnDestroy{
   @ViewChild('songList') songListRef!: ElementRef;
   @ViewChild('unknownSong') unknownSongRef!: ElementRef;
 
@@ -28,9 +30,11 @@ export class GameCore implements OnInit {
   gameService: GameService = inject(GameService);
   actionService: ActionService = inject(ActionService);
   private route = inject(ActivatedRoute);
+  private keyListener: (() => void) | null = null;
+  private renderer: Renderer2 = inject(Renderer2);
   game: Game = {} as Game;
   currentPlayer: Player = {} as Player;
-  songsViewList: (SongWrapper | null)[] = [];
+  songsViewList: (BoardObject | null)[] = [];
   index: number = 0;
   guess = new FormControl('', Validators.required);
   isGuessButtonDisabled: boolean = false;
@@ -55,6 +59,33 @@ export class GameCore implements OnInit {
     });
   }
 
+  activateKeybindings() {
+    this.keyListener = this.renderer.listen('window', 'keydown', (event: KeyboardEvent) => {
+      console.log('Key pressed:', event.key);
+      const bindingName = this.bindings.find(b => b.key === event.key)?.name;
+      const player: Player | undefined = this.game.players.find(player => bindingName === player.name);
+      const hasMadeAction: GameAction | undefined = this.actionList.find(action => action.player === player);
+      if (player && !player.hasTurn && player.specialTokens > 0 && !hasMadeAction){
+        console.log(player)
+        this.currentPlayer = player;
+        this.isWaitingForTokenUsage = true;
+        this.deactivateKeybindings();
+      }
+    });
+  }
+
+  deactivateKeybindings() {
+    if (this.keyListener) {
+      this.keyListener();
+      this.keyListener = null;
+    }
+  }
+
+  ngOnDestroy() {
+    this.deactivateKeybindings();
+  }
+
+
   findCurrentPlayersTurn(): Player{
     for(const player of this.game.players){
       if (player.hasTurn) return player
@@ -66,8 +97,8 @@ export class GameCore implements OnInit {
     return this.guess.invalid;
   }
 
-  placeCard(){
-    const unknownCard = this.unknownSongRef.nativeElement.querySelector('app-song-card');
+  placeCardOrToken(component: string, isSong: boolean){
+    const unknownCard = this.unknownSongRef.nativeElement.querySelector(component);
     const targetContainer = this.songListRef.nativeElement;
 
     if (!unknownCard || !targetContainer) return;
@@ -97,15 +128,24 @@ export class GameCore implements OnInit {
         easing: 'ease-in-out'
       }
     ).onfinish = () => {
-      const newSong: SongWrapper = {
+      this.actionList.push({player: this.currentPlayer, index: this.index + 2});
+      document.body.removeChild(clone);
+      if(isSong){
+        const newSong: SongWrapper = {
         ...this.game.currentSong!,
         isHidden: true,
         backgroundColor: 'var(--accent-color)'
       };
-      document.body.removeChild(clone);
-      this.songsViewList.splice(this.index + 2, 0, newSong);
-      this.actionList.push({player: this.currentPlayer, index: this.index + 2})
-      this.game.currentSong = null;
+        this.songsViewList.splice(this.index + 2, 0, new BoardObject(newSong));
+        this.game.currentSong = null;
+      }else{
+        const boardObject: BoardObject = new BoardObject(null);
+        boardObject.signTokenToPlayer(this.currentPlayer);
+        this.songsViewList.splice(this.index + 2, 0, boardObject);
+        this.currentPlayer.specialTokens = this.currentPlayer.specialTokens - 1
+      }
+      this.currentPlayer = {} as Player;
+      this.enableTokenUsage();
     };
   }
   checkTitleOrArtist() {
@@ -136,13 +176,19 @@ export class GameCore implements OnInit {
     return false;
   }
 
-  getCenteredSongSlots(): (PlaylistedTrack<Track> | null)[] {
-    let songs:(PlaylistedTrack<Track> | null)[] = (this.currentPlayer?.songsList ?? []).slice();
-    songs.unshift(null,null);
-    songs.push(null,null)
-    console.log("View:")
-    console.log(songs)
-    return songs;
+  enableTokenUsage(){
+    this.activateKeybindings();
+    console.log("Key bindings enabled");
+  }
+
+  getCenteredSongSlots(): (BoardObject | null)[] {
+    const boardObjects: (BoardObject | null)[] = (this.currentPlayer?.songsList ?? [])
+    .filter((song): song is PlaylistedTrack<Track> => song !== null)
+    .map((song) => new BoardObject(song));
+
+    boardObjects.unshift(null,null);
+    boardObjects.push(null,null)
+    return boardObjects;
   }
   goLeft() {
     this.index -= 1;
