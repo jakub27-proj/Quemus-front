@@ -256,6 +256,8 @@ export class GameCore implements OnInit, OnDestroy{
     this.deactivateKeybindings()
     this.actionList = [];
     this.index = 0;
+    this.isGuessButtonDisabled = false;
+    this.isWaitingForTokenUsage = false;
     const gameId = Number(this.route.snapshot.paramMap.get('id'));
     this.gameService.getGameByID(gameId).pipe(
       tap(game => {
