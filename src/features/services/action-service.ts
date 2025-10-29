@@ -45,13 +45,28 @@ export class ActionService {
     );
    }
 
-   useToken(index: number, game_ID: number, player_ID: number){
+   checkToken(index: number, game_ID: number, player_ID: number){
     let params = new HttpParams()
     .set('game_ID', game_ID)
     .set('player_ID', player_ID)
     .set('index', index);
+    return this.http.get<string>("/api/action/check/token", {params: params, responseType: 'text' as 'json'}).pipe(
+    map(response => response === 'true')
+    );
+   }
+
+   useToken(game_ID: number, player_ID: number){
+    let params = new HttpParams()
+    .set('game_ID', game_ID)
+    .set('player_ID', player_ID);
     return this.http.get<string>("/api/action/use/token", {params: params, responseType: 'text' as 'json'}).pipe(
     map(response => response === 'true')
     );
+   }
+
+   newTurn(game_ID: number){
+    let params = new HttpParams()
+    .set('game_ID', game_ID);
+    return this.http.get<PlaylistedTrack<Track>>("/api/action/turn", {params})
    }
 }

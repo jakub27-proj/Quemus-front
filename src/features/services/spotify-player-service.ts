@@ -86,15 +86,29 @@ private async loadSpotifySDK(): Promise<void> {
   if (!this.deviceId) throw new Error('Player not ready');
   const token = await this.fetchAccessToken();
 
-  await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${this.deviceId}`, {
-    method: 'PUT',
-    body: JSON.stringify({ uris: [uri] }),
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
+    await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${this.deviceId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ uris: [uri] }),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
     });
   }
+
+  async stop() {
+  if (!this.deviceId) throw new Error('Player not ready');
+  const token = await this.fetchAccessToken();
+
+    await fetch(`https://api.spotify.com/v1/me/player/pause?device_id=${this.deviceId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+  }
+
 
   private async fetchAccessToken(){
     const res = await firstValueFrom(this.http.get<{ access_token: string }>('/api/auth/token', { withCredentials: true }));

@@ -33,8 +33,10 @@
     @if(game.currentSong && checkIfPlayerIsHere() && currentPlayer.hasTurn) {
         <button (click)="placeCardOrToken('app-song-card', true)">Place card</button>
     }@else if (isWaitingForTokenUsage) {
-        <button (click)="placeCardOrToken('app-game-token', false)">Place Token</button>
+        <button (click)="placeCardOrToken('app-game-token', false)" [disabled]="disableTokenButton()">Place Token</button>
     }
+    <app-timer-bar-component [duration]="10000" (finished)="onTimerFinished()"></app-timer-bar-component>
+    
 </div>
 
 <div class="songList">

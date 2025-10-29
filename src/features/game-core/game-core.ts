@@ -6,7 +6,7 @@ import { GameService } from '../services/game-service';
 import { Player } from '../../core/models/player';
 import { SongCard } from "../song-card/song-card";
 import { ActionService } from '../services/action-service';
-import { of, switchMap, tap } from 'rxjs';
+import { firstValueFrom, of, switchMap, tap } from 'rxjs';
 import { PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SongWrapper } from '../models/song-wrapper';
@@ -15,16 +15,19 @@ import { PlayerView } from "../player-view/player-view";
 import { GameAction } from '../models/game-action';
 import { BoardObject } from '../models/board-object';
 import { GameToken } from '../token/game-token';
+import { TimerBarComponent } from '../timer-bar-component/timer-bar-component';
 
 @Component({
   selector: 'app-game-core',
-  imports: [SongCard, ReactiveFormsModule, FormsModule, PlayerView, GameToken],
+  imports: [SongCard, ReactiveFormsModule, FormsModule, PlayerView, GameToken, TimerBarComponent],
   templateUrl: './game-core.html',
   styleUrl: './game-core.css'
 })
 export class GameCore implements OnInit, OnDestroy{
   @ViewChild('songList') songListRef!: ElementRef;
   @ViewChild('unknownSong') unknownSongRef!: ElementRef;
+  @ViewChild(TimerBarComponent) timerBar!: TimerBarComponent;
+
 
   spotifyPlayerService: SpotifyPlayerService = inject(SpotifyPlayerService);
   gameService: GameService = inject(GameService);
@@ -45,18 +48,7 @@ export class GameCore implements OnInit, OnDestroy{
   ngOnInit() {
     this.spotifyPlayerService.init();
     this.bindings = JSON.parse(sessionStorage.getItem('bindings') || '[]') as PlayerBinding[];
-    const gameId = Number(this.route.snapshot.paramMap.get('id'));
-
-    this.gameService.getGameByID(gameId).pipe(
-      tap(game => {
-        this.game = game;
-        this.currentPlayer = this.findCurrentPlayersTurn();
-        this.songsViewList = this.getCenteredSongSlots();
-      }),
-      switchMap(game => this.actionService.setNextSongToGuess(game.game_ID))
-    ).subscribe( value => {
-      this.game.currentSong = value;
-    });
+    this.setUpNewTurn()
   }
 
   activateKeybindings() {
@@ -65,11 +57,16 @@ export class GameCore implements OnInit, OnDestroy{
       const bindingName = this.bindings.find(b => b.key === event.key)?.name;
       const player: Player | undefined = this.game.players.find(player => bindingName === player.name);
       const hasMadeAction: GameAction | undefined = this.actionList.find(action => action.player === player);
-      if (player && !player.hasTurn && player.specialTokens > 0 && !hasMadeAction){
-        console.log(player)
-        this.currentPlayer = player;
-        this.isWaitingForTokenUsage = true;
-        this.deactivateKeybindings();
+      if (player && !player.hasTurn && !hasMadeAction){
+        this.actionService.useToken(this.game.game_ID, player.id).subscribe(value => {
+          if(value){
+            this.timerBar.stop();
+            console.log(player)
+            this.currentPlayer = player;
+            this.isWaitingForTokenUsage = true;
+            this.deactivateKeybindings();
+          }
+        })
       }
     });
   }
@@ -128,7 +125,8 @@ export class GameCore implements OnInit, OnDestroy{
         easing: 'ease-in-out'
       }
     ).onfinish = () => {
-      this.actionList.push({player: this.currentPlayer, index: this.index + 2});
+      const minusIndex = this.calculateIndexes()
+      this.actionList.push({player: this.currentPlayer, index: this.index - minusIndex});
       document.body.removeChild(clone);
       if(isSong){
         const newSong: SongWrapper = {
@@ -143,8 +141,10 @@ export class GameCore implements OnInit, OnDestroy{
         boardObject.signTokenToPlayer(this.currentPlayer);
         this.songsViewList.splice(this.index + 2, 0, boardObject);
         this.currentPlayer.specialTokens = this.currentPlayer.specialTokens - 1
+        this.isWaitingForTokenUsage = false;
       }
       this.currentPlayer = {} as Player;
+      this.timerBar.start()
       this.enableTokenUsage();
     };
   }
@@ -207,8 +207,65 @@ export class GameCore implements OnInit, OnDestroy{
     if(this.index == this.songsViewList.length - 4) return true;
     return false;
   }
+  disableTokenButton(){
+    if(this.actionList.find(action => this.index === action.index)) return true;
+    return false;
+  }
 
-  placeToken() {
-    this.actionService.useToken(this.index, this.game.game_ID, this.currentPlayer.id).subscribe();
+  calculateIndexes(): number{
+    let idx = 0;
+    for(const action of this.actionList){
+      if(action.index < this.index){
+        idx += 1;
+      }
+    }
+    console.log("minus idx " + idx)
+    return idx;
+  }
+
+ 
+  async onTimerFinished() {
+    for (const action of this.actionList) {
+      let value: boolean;
+
+      if (action.player.hasTurn) {
+        value = await firstValueFrom(this.actionService.checkSong(action.index, this.game.game_ID, action.player.id));
+      } else {
+        value = await firstValueFrom(this.actionService.checkToken(action.index, this.game.game_ID, action.player.id));
+      }
+
+      console.log("Guess result:", value);
+
+      if (value) {
+        this.timerBar.reset();
+        this.guess.reset();
+        if (!action.player.hasTurn) {
+          await this.spotifyPlayerService.stop();
+        }
+        this.setUpNewTurn();
+        break;
+      }
+    }
+    await this.spotifyPlayerService.stop();
+    this.setUpNewTurn();
+    this.actionService.newTurn(this.game.game_ID);
+  }
+
+
+  private setUpNewTurn(){
+    this.deactivateKeybindings()
+    this.actionList = [];
+    this.index = 0;
+    const gameId = Number(this.route.snapshot.paramMap.get('id'));
+    this.gameService.getGameByID(gameId).pipe(
+      tap(game => {
+        this.game = game;
+        this.currentPlayer = this.findCurrentPlayersTurn();
+        this.songsViewList = this.getCenteredSongSlots();
+      }),
+      switchMap(game => this.actionService.setNextSongToGuess(game.game_ID))
+    ).subscribe( value => {
+      this.game.currentSong = value;
+    });
   }
 }
