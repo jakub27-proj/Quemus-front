@@ -4,6 +4,7 @@ table {
     font-family: sans-serif;
     font-size: 24px;
     margin-left: 25%;
+    margin-top: 10%;
     border-radius: 3px;
     border-color: var(--text2-color);
 }
@@ -13,14 +14,15 @@ th {
     color: var(--text-color);
     height: 2rem;
     padding: 1% 1% 1% 1%;
+    border-radius: 3px;
 }
 
 td {
     background-color: var(--text-color);
     color: var(--text2-color);
     height: 2rem;
-    padding: 0;
     padding: 1% 1% 1% 1%;
+    border-radius: 3px;
 }
 
 

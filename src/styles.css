@@ -1,7 +1,7 @@
 :root {
     --primary-color: rgb(92, 92, 196);
     --secondary-color: rgb(155, 72, 141);
-    --accent-color: rgb(240, 87, 87);
+    --accent-color: rgb(65, 255, 36);
     --accent2-color: rgb(214, 164, 214);
     --text-color: white;
     --text2-color: black;
@@ -41,7 +41,7 @@ body{
 }
 
 img {
-    max-width: 70%; 
+    max-width: 70%;
     height: auto;
     display: block;
 }
@@ -51,7 +51,7 @@ form{
     width: 100%;
     display: flex;
     justify-content: center;
-    align-items: center;    
+    align-items: center;
 }
 
 input {
