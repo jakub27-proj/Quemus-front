@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { PlayerBinding } from '../models/player-binding';
+import {StompService} from '../../core/services/stomp-service';
 
 @Component({
   selector: 'app-game-create',
@@ -13,13 +14,14 @@ import { PlayerBinding } from '../models/player-binding';
   styleUrl: './game-create.css'
 })
 export class CreateGame {
-  private isOnline: boolean | null = null; 
+  private isOnline: boolean | null = null;
   private gameService: GameService = inject(GameService);
   private route = inject(ActivatedRoute);
+  private stompService = inject(StompService)
   router: Router = inject(Router);
   playerForm = new FormGroup({
     name: new FormControl('', [Validators.required,this.nameValidator()]),
-    binding: new FormControl('', [Validators.required, this.bindingValidator()]) 
+    binding: new FormControl('', [Validators.required, this.bindingValidator()])
   });
   playlistLink = new FormControl('', [Validators.required, this.playlistLinkValidator()]);
   sanitizer = inject(DomSanitizer);
@@ -28,13 +30,12 @@ export class CreateGame {
   bindings: PlayerBinding[] = [];
 
   ngOnInit(){
-    const param = this.route.snapshot.paramMap.get('isonline');
-    this.isOnline = param === 'true';
-    console.log("Create online game " + this.isOnline)
-    this.gameService.createGame(this.isOnline ?? false, 1000).subscribe(value => {
-      console.log(value);
-      this.game = value
-    });
+    const param = this.route.snapshot.paramMap.get('id');
+    let id: number = Number(param);
+    this.gameService.getGameByID(id).subscribe(game => {
+      this.game = game;
+      }
+    )
   }
 
   join(){
@@ -42,7 +43,7 @@ export class CreateGame {
     this.gameService.joinGame(name, this.game.game_ID).subscribe(value => {
       console.log("Join Game: " + value);
       this.bindings.push({name: name, key: this.playerForm.get('binding')?.value ?? ""})
-      sessionStorage.setItem('bindings', JSON.stringify(this.bindings)) 
+      sessionStorage.setItem('bindings', JSON.stringify(this.bindings))
       this.game = value;
       this.playerForm.get('name')?.setValue("");
       this.playerForm.get('binding')?.setValue("");
@@ -75,7 +76,7 @@ export class CreateGame {
 
   startGame() {
     console.log("Start Game: " + this.game.game_ID);
-    this.gameService.startGame(this.game.game_ID).subscribe(_ => 
+    this.gameService.startGame(this.game.game_ID).subscribe(_ =>
       this.router.navigate([`game/${this.game.game_ID}`])
     );
   }
@@ -93,7 +94,7 @@ export class CreateGame {
   this.playerForm.get('binding')?.setValue(key);
 
   console.log('Przypisano klawisz:', key);
-  } 
+  }
 
   bindingValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {

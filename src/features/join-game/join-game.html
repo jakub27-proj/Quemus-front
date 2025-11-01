@@ -1,0 +1,8 @@
+@if(game){
+  <form [formGroup]="joinForm" (submit)="submitJoinForm()">
+    <input type="number" placeholder="Enter game ID">
+    <button type="submit">Submit</button>
+  </form>
+} @else {
+  <form [formGroup]="nameForm"> </form>
+}

@@ -3,6 +3,7 @@ import { Login } from '../login/login';
 import { CreateGame } from '../../features/game-create/game-create';
 import { authGuard } from '../guards/auth-guard';
 import { GameCore } from '../../features/game-core/game-core';
+import {JoinGame} from '../../features/join-game/join-game';
 
 
 export const routes: Routes = [
@@ -12,9 +13,15 @@ export const routes: Routes = [
         title: "Login"
     },
     {
-        path: "online/:isonline",
+        path: "create/:id",
         component: CreateGame,
-        title: "Play online",
+        title: "Create game",
+        canActivate: [authGuard]
+    },
+    {
+        path: "join",
+        component: JoinGame,
+        title: "Join Game",
         canActivate: [authGuard]
     },
     {

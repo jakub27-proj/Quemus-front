@@ -1,8 +1,8 @@
 @if (isInTheMenu) {
     <div class="button_div">
         <h1><b>QueMus</b></h1>
-        <button class="big-buttons" (click)="goTo('true')">Create Game</button>
-        <button class="big-buttons" (click)="goTo('false')">Join Game</button>
+        <button class="big-buttons" (click)="createGame()">Create Game</button>
+        <button class="big-buttons" (click)="joinGame()">Join Game</button>
     </div>
 }
 <router-outlet></router-outlet>
