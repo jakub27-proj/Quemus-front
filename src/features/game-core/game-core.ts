@@ -223,7 +223,7 @@ export class GameCore implements OnInit, OnDestroy{
     return idx;
   }
 
- 
+
   async onTimerFinished() {
     for (const action of this.actionList) {
       let value: boolean;
@@ -247,8 +247,9 @@ export class GameCore implements OnInit, OnDestroy{
       }
     }
     await this.spotifyPlayerService.stop();
-    this.setUpNewTurn();
-    this.actionService.newTurn(this.game.game_ID);
+    this.actionService.newTurn(this.game.game_ID).subscribe(_ =>
+    this.setUpNewTurn()
+    );
   }
 
 
