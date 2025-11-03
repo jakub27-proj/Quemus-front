@@ -1,5 +1,5 @@
 import {inject, Injectable} from '@angular/core';
-import {WebsocketService} from '../core/services/websocket-service';
+import {WebsocketService} from '../core/services/stomp-service';
 import {filter, Subject, takeUntil} from 'rxjs';
 import {Notification} from '../core/models/notification';
 

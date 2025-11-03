@@ -1,4 +1,8 @@
-<div class="bar-container">
-  <div class="bar-fill" [style.width.%]="progress"></div>
-</div>
+@if (isVisible) {
+  <div class="bar-container">
+      <div class="bar-fill" [style.width.%]="progress"></div>
+  </div>
+
+}
+
 

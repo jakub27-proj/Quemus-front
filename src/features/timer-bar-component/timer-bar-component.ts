@@ -1,5 +1,7 @@
-import { Component, EventEmitter, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { interval, Subscription } from 'rxjs';
+import { ChangeDetectorRef } from '@angular/core';
+
 
 @Component({
   selector: 'app-timer-bar-component',
@@ -10,6 +12,8 @@ import { interval, Subscription } from 'rxjs';
 export class TimerBarComponent {
   duration = input<number | undefined>();
   finished = output<void>();
+  private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
+  isVisible: boolean = false;
 
   progress = 0;
   private tickRate = 100;
@@ -18,8 +22,10 @@ export class TimerBarComponent {
 
   start() {
     if (this.subscription) return;
+    this.isVisible = true;
     this.subscription = interval(this.tickRate).subscribe(() => {
       this.progress += 100 / this.totalTicks;
+      this.cdr.detectChanges();
       if (this.progress >= 100) {
         this.stop();
         this.finished.emit();
@@ -28,6 +34,7 @@ export class TimerBarComponent {
   }
 
   stop() {
+    this.isVisible = false;
     this.subscription?.unsubscribe();
     this.subscription = null;
   }

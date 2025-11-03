@@ -1,4 +1,4 @@
-import {Component, ElementRef, inject, OnDestroy, OnInit, Renderer2, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit, Renderer2, ViewChild} from '@angular/core';
 import { SpotifyPlayerService } from '../services/spotify-player-service';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '../../core/models/game';
@@ -35,6 +35,7 @@ export class GameCore implements OnInit, OnDestroy{
   private route = inject(ActivatedRoute);
   private keyListener: (() => void) | null = null;
   private renderer: Renderer2 = inject(Renderer2);
+  private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
   game: Game = {} as Game;
   currentPlayer: Player = {} as Player;
   songsViewList: (BoardObject | null)[] = [];
@@ -65,6 +66,7 @@ export class GameCore implements OnInit, OnDestroy{
             this.currentPlayer = player;
             this.isWaitingForTokenUsage = true;
             this.deactivateKeybindings();
+            this.cdr.detectChanges();
           }
         })
       }
@@ -146,6 +148,7 @@ export class GameCore implements OnInit, OnDestroy{
       this.currentPlayer = {} as Player;
       this.timerBar.start()
       this.enableTokenUsage();
+      this.cdr.detectChanges();
     };
   }
   checkTitleOrArtist() {
@@ -239,14 +242,14 @@ export class GameCore implements OnInit, OnDestroy{
       if (value) {
         this.timerBar.reset();
         this.guess.reset();
-        if (!action.player.hasTurn) {
-          await this.spotifyPlayerService.stop();
-        }
+        await this.spotifyPlayerService.stop();
         this.setUpNewTurn();
-        break;
+        return;
       }
     }
     await this.spotifyPlayerService.stop();
+    this.timerBar.reset();
+    this.guess.reset();
     this.actionService.newTurn(this.game.game_ID).subscribe(_ =>
     this.setUpNewTurn()
     );
@@ -269,6 +272,7 @@ export class GameCore implements OnInit, OnDestroy{
       switchMap(game => this.actionService.setNextSongToGuess(game.game_ID))
     ).subscribe( value => {
       this.game.currentSong = value;
+      this.cdr.detectChanges();
     });
   }
 }

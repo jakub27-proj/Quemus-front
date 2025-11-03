@@ -1,3 +1,4 @@
+<app-timer-bar-component (finished)="onTimerFinished()"></app-timer-bar-component>
 <div class="songList" #songList>
     <button (click)="goLeft()" [disabled]="validateLeft()">&lt;</button>
     @for (song of songsViewList.slice(index, index + 4); track $index){
@@ -26,7 +27,7 @@
     <form (submit)="checkTitleOrArtist()">
         <input type="text" [formControl]="guess" placeholder="Guess song name or one of the authors">
         <button type="submit" [disabled]="!guess.value || isGuessButtonDisabled">Guess</button>
-    </form>
+    </form>    
     }
 </div>
 <div class="decision-bar">
@@ -35,7 +36,6 @@
     }@else if (isWaitingForTokenUsage) {
         <button (click)="placeCardOrToken('app-game-token', false)" [disabled]="disableTokenButton()">Place Token</button>
     }
-    <app-timer-bar-component [duration]="10000" (finished)="onTimerFinished()"></app-timer-bar-component>
     
 </div>
 

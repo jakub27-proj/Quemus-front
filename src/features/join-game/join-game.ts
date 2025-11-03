@@ -11,7 +11,7 @@ import {
 import {GameService} from '../services/game-service';
 import {Game} from '../../core/models/game';
 import {Router} from '@angular/router';
-import {WebsocketService} from '../../core/services/websocket-service';
+import {StompService} from '../../core/services/stomp-service';
 import {NotificationService} from '../notification-service';
 
 @Component({
@@ -24,7 +24,7 @@ export class JoinGame {
   game: Game | null = null;
   private router: Router = inject(Router);
   private notificationService:NotificationService = inject(NotificationService);
-  private websocketService:WebsocketService = inject(WebsocketService);
+  private stompService: StompService = inject(StompService);
   private gameService: GameService = inject(GameService);
   joinForm: FormGroup = new FormGroup({
     gameID: new FormControl('', Validators.required),
@@ -40,8 +40,8 @@ export class JoinGame {
 
   submitNameForm() {
     this.gameService.joinGame(this.nameForm.get('name')?.value ?? "", this.game?.game_ID ?? -1).subscribe( value => {
-      this.websocketService.connect();
-      this.websocketService.subscribeToGame(value.game_ID);
+      this.stompService.connect();
+      this.stompService.subscribeToGame(value.game_ID);
       this.notificationService.initialize();
 
       this.router.navigate([`create/${value.game_ID}`]);

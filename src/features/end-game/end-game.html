@@ -1,1 +1,14 @@
-<p>end-game works!</p>
+<table>
+    <tr>
+        <th> Place </th>
+        <th> Player </th>
+        <th> Points </th>
+    </tr>
+    @for (player of sortedPlayers; track $index) {
+        <tr>
+            <td> {{$index}} </td>
+            <td> {{player.name}} </td>
+            <td> {{player.points}} </td>
+        </tr>
+    }
+</table>

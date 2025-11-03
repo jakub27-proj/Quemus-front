@@ -5,8 +5,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { PlayerBinding } from '../models/player-binding';
-import {WebsocketService} from '../../core/services/websocket-service';
-import {switchMap} from 'rxjs';
 
 @Component({
   selector: 'app-game-create',
@@ -18,7 +16,6 @@ export class CreateGame {
   private isOnline: boolean | null = null;
   private gameService: GameService = inject(GameService);
   private route = inject(ActivatedRoute);
-  private stompService = inject(WebsocketService)
   router: Router = inject(Router);
   playerForm = new FormGroup({
     name: new FormControl('', [Validators.required,this.nameValidator()]),

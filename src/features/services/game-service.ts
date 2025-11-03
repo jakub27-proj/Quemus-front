@@ -43,4 +43,10 @@ export class GameService {
     .set('game_ID', game_ID);
     return this.http.get<Game>("/api/game", {params})
    }
+
+   deleteGame(game_ID: number) {
+     let params = new HttpParams()
+    .set('game_ID', game_ID);
+    return this.http.delete("/api/game",{params});
+   }
 }
