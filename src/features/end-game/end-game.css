@@ -1,0 +1,19 @@
+.first {
+    background-color: gold;
+}
+
+.second {
+    background-color: silver;
+}
+
+.third {
+    background-color: brown;
+}
+.return {
+    width: 200px;
+    margin-top: 5%;
+    margin-left: 75%;
+    font: 24px;
+    height: auto;
+}
+

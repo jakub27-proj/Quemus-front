@@ -15,7 +15,7 @@ export class App {
   router: Router = inject(Router);
   private gameService: GameService = inject(GameService);
   private stompService: StompService = inject(StompService);
-  private notificationService:NotificationService = inject(NotificationService);
+  private notificationService: NotificationService = inject(NotificationService);
   isInTheMenu: boolean = false;
 
   constructor() {
@@ -28,10 +28,14 @@ export class App {
   createGame(){
     console.log("Create online game")
     this.gameService.createGame(false, 1000).subscribe(value => {
-      console.log(value);
+      console.log(value.game_ID);
       this.stompService.connect();
-      this.stompService.subscribeToGame(value.game_ID);
-      this.notificationService.initialize();
+      this.stompService.connectionStatus$.asObservable().subscribe(isConnected => {
+        if(isConnected){
+           this.stompService.subscribeToGame(value.game_ID);
+           this.notificationService.initialize();
+        }
+      })
       this.router.navigate([`create/${value.game_ID}`]);
     })
   }

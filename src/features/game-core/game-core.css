@@ -13,19 +13,9 @@
     width:  180px;
     height: 180px;
 }
-button {
-    background-color: var(--accent-color);
-    color: var(--text-color);
-    width: 100px;
-    height: 30px;
-    border-color: white;
-    border-radius: 4px;
-}
-button:disabled {
-    background-color: grey;
-}
-button:hover {
-    background-color: var(--accent2-color);
+.decision-but {
+    width: 200px;
+    height: 40px;
 }
 .unknown-song {
     display: flex;

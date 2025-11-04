@@ -6,9 +6,11 @@
     </tr>
     @for (player of sortedPlayers; track $index) {
         <tr>
-            <td> {{$index}} </td>
-            <td> {{player.name}} </td>
-            <td> {{player.points}} </td>
+            <td [class.first]="$index === 0" [class.second]="$index === 1" [class.third]="$index === 2"> {{$index + 1}} </td>
+            <td [class.first]="$index === 0" [class.second]="$index === 1" [class.third]="$index === 2"> {{player.name}} </td>
+            <td [class.first]="$index === 0" [class.second]="$index === 1" [class.third]="$index === 2"> {{player.points}} </td>
         </tr>
     }
 </table>
+<button (click)="backToTheMenu()" class="return">Return to the menu</button>
+

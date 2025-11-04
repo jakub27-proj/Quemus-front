@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Client } from '@stomp/stompjs';
+import { GameNotification } from '../models/gameNotification';
 
 @Injectable({
   providedIn: 'root'
@@ -10,7 +11,7 @@ export class StompService {
   private connected = false;
   private subscriptions: { [gameId: number]: any } = {};
 
-  public gameMessages$ = new BehaviorSubject<Notification | null>(null);
+  public gameMessages$ = new BehaviorSubject<GameNotification | null>(null);
   public connectionStatus$ = new BehaviorSubject<boolean>(false);
 
   constructor() {
@@ -54,21 +55,21 @@ export class StompService {
     }
   }
 
-  subscribeToGame(gameId: number) {
+  subscribeToGame(game_ID: number) {
     if (!this.connected || !this.stompClient) {
       console.warn('Cannot subscribe - not connected to WebSocket');
       return;
     }
 
-    const topic = `/topic/game/${gameId}`;
+    const topic = `/topic/game/${game_ID}`;
 
-    if (this.subscriptions[gameId]) {
-      this.unsubscribeFromGame(gameId);
+    if (this.subscriptions[game_ID]) {
+      this.unsubscribeFromGame(game_ID);
     }
 
-    this.subscriptions[gameId] = this.stompClient.subscribe(topic, (message) => {
+    this.subscriptions[game_ID] = this.stompClient.subscribe(topic, (message) => {
       try {
-        const notification: Notification = JSON.parse(message.body);
+        const notification: GameNotification = JSON.parse(message.body);
         console.log('📨 Received WebSocket message:', notification);
         this.gameMessages$.next(notification);
       } catch (error) {

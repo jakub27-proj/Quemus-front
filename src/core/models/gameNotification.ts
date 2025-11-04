@@ -1,4 +1,4 @@
-export interface Notification {
+export interface GameNotification {
   type: string;
   message: string;
 }

@@ -4,6 +4,7 @@ import { CreateGame } from '../../features/game-create/game-create';
 import { authGuard } from '../guards/auth-guard';
 import { GameCore } from '../../features/game-core/game-core';
 import {JoinGame} from '../../features/join-game/join-game';
+import { EndGame } from '../../features/end-game/end-game';
 
 
 export const routes: Routes = [
@@ -28,5 +29,10 @@ export const routes: Routes = [
         path: "game/:id",
         component: GameCore,
         title: "QueMus"
+    },
+    {
+        path: "end/:id",
+        component: EndGame,
+        title: "Results"
     }
 ];

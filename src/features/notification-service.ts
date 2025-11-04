@@ -1,32 +1,34 @@
 import {inject, Injectable} from '@angular/core';
-import {WebsocketService} from '../core/services/stomp-service';
+import { StompService } from '../core/services/stomp-service';
 import {filter, Subject, takeUntil} from 'rxjs';
-import {Notification} from '../core/models/notification';
+import {GameNotification} from '../core/models/gameNotification';
+import { Router } from '@angular/router';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService {
-  private websocketService: WebsocketService = inject(WebsocketService);
+  private stompService: StompService = inject(StompService);
   private destroy$ = new Subject<void>();
+  private router: Router = inject(Router);
 
   initialize() {
-    this.websocketService.gameMessages$.pipe(
+    this.stompService.gameMessages$.pipe(
       takeUntil(this.destroy$),
       filter(message => message !== null)
     ).subscribe({
-      next: notification => this.handleNotification(notification!),
+      next: gameNotifiaction => this.handleNotification(gameNotifiaction),
       error: error => console.error('Error in game messages stream:', error)
     });
   }
 
-  private handleNotification(notification: Notification) {
+  private handleNotification(notification: GameNotification) {
     try {
       switch (notification.type) {
         case 'REFRESH':
-
         case 'END':
-
+          this.router.navigate([`end/${notification.message}`]);
+          break;
         default:
           console.warn('Unhandled notification type:', notification.type);
       }
@@ -34,7 +36,6 @@ export class NotificationService {
       console.error('Error handling notification:', error, notification);
     }
   }
-
 
   destroy() {
     this.destroy$.next();

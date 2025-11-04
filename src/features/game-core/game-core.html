@@ -32,9 +32,9 @@
 </div>
 <div class="decision-bar">
     @if(game.currentSong && checkIfPlayerIsHere() && currentPlayer.hasTurn) {
-        <button (click)="placeCardOrToken('app-song-card', true)">Place card</button>
+        <button (click)="placeCardOrToken('app-song-card', true)" class="decision-but">Place card</button>
     }@else if (isWaitingForTokenUsage) {
-        <button (click)="placeCardOrToken('app-game-token', false)" [disabled]="disableTokenButton()">Place Token</button>
+        <button (click)="placeCardOrToken('app-game-token', false)" [disabled]="disableTokenButton()" class="decision-but">Place Token</button>
     }
     
 </div>
