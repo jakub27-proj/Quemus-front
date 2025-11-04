@@ -1,10 +1,10 @@
-import { Component, inject } from '@angular/core';
-import { GameService } from '../services/game-service';
-import { Game } from '../../core/models/game';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { PlayerBinding } from '../models/player-binding';
+import { NotificationService } from '../../core/services/notification-service';
+import { Subscription } from 'rxjs';
+import { PlayerCreator } from '../../shared/PlayerCreator';
 
 @Component({
   selector: 'app-game-create',
@@ -12,20 +12,14 @@ import { PlayerBinding } from '../models/player-binding';
   templateUrl: './game-create.html',
   styleUrl: './game-create.css'
 })
-export class CreateGame {
-  private isOnline: boolean | null = null;
-  private gameService: GameService = inject(GameService);
+export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   private route = inject(ActivatedRoute);
+  private notificationService: NotificationService = inject(NotificationService);
+  private subscription: Subscription | null = null;
   router: Router = inject(Router);
-  playerForm = new FormGroup({
-    name: new FormControl('', [Validators.required,this.nameValidator()]),
-    binding: new FormControl('', [Validators.required, this.bindingValidator()])
-  });
   playlistLink = new FormControl('', [Validators.required, this.playlistLinkValidator()]);
   sanitizer = inject(DomSanitizer);
   safeUrl: SafeUrl = "";
-  game: Game = {} as Game;
-  bindings: PlayerBinding[] = [];
 
   ngOnInit(){
     const param = this.route.snapshot.paramMap.get('id');
@@ -33,17 +27,8 @@ export class CreateGame {
     this.gameService.getGameByID(id).subscribe(game => {
       this.game = game;
     })
-  }
-
-  join(){
-    const name = this.playerForm.get('name')?.value ?? "";
-    this.gameService.joinGame(name, this.game.game_ID).subscribe(value => {
-      console.log("Join Game: " + value);
-      this.bindings.push({name: name, key: this.playerForm.get('binding')?.value ?? ""})
-      sessionStorage.setItem('bindings', JSON.stringify(this.bindings))
-      this.game = value;
-      this.playerForm.get('name')?.setValue("");
-      this.playerForm.get('binding')?.setValue("");
+    this.subscription = this.notificationService.refresh$.subscribe(() => {
+    this.gameService.getGameByID(this.game.game_ID).subscribe(game => this.game = game);
     })
   }
 
@@ -78,38 +63,6 @@ export class CreateGame {
     );
   }
 
-  checkIfNameAlreadyExists(): boolean{
-     for(const player of this.game.players){
-          if (player.name === this.playerForm.value) return true;
-        }
-        return false;
-  }
-
-  captureKey(event: KeyboardEvent) {
-  event.preventDefault();
-  const key = event.key;
-  this.playerForm.get('binding')?.setValue(key);
-
-  console.log('Przypisano klawisz:', key);
-  }
-
-  bindingValidator(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const value = control.value?.trim();
-    if (!value) return null;
-    const alreadyUsed = this.bindings.some(playerBind => playerBind.key === value);
-    return alreadyUsed ? { bindingTaken: true } : null;
-    };
-  }
-
-  nameValidator(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const value = control.value?.trim();
-    if (!value) return null;
-    const alreadyUsed = this.game.players.some(player => player.name === value);
-    return alreadyUsed ? { nameTaken: true } : null;
-  };
-  }
   playlistLinkValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value = control.value?.trim();
@@ -120,5 +73,9 @@ export class CreateGame {
     const valid = spotifyPattern.test(value);
     return valid ? null : { invalidPlaylistLink: true };
   };}
+
+  ngOnDestroy(){
+  if(this.subscription) this.subscription?.unsubscribe();
+  }
 }
 

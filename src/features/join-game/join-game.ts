@@ -1,59 +1,59 @@
 import {Component, inject} from '@angular/core';
 import {
-  AbstractControl,
   FormControl,
   FormGroup,
   FormsModule,
-  ReactiveFormsModule, ValidationErrors,
-  ValidatorFn,
+  ReactiveFormsModule, 
   Validators
 } from '@angular/forms';
-import {GameService} from '../services/game-service';
-import {Game} from '../../core/models/game';
 import {Router} from '@angular/router';
 import {StompService} from '../../core/services/stomp-service';
-import {NotificationService} from '../notification-service';
+import {NotificationService} from '../../core/services/notification-service';
+import { filter, switchMap, take } from 'rxjs';
+import { PlayerCreator } from '../../shared/PlayerCreator';
 
 @Component({
   selector: 'app-join-game',
   imports: [ReactiveFormsModule, FormsModule],
   templateUrl: './join-game.html',
-  styleUrl: './join-game.css'
+  styleUrl: './../game-create/game-create.css'
 })
-export class JoinGame {
-  game: Game | null = null;
+export class JoinGame extends PlayerCreator {
+  isGame: boolean = false;
   private router: Router = inject(Router);
   private notificationService:NotificationService = inject(NotificationService);
   private stompService: StompService = inject(StompService);
-  private gameService: GameService = inject(GameService);
   joinForm: FormGroup = new FormGroup({
-    gameID: new FormControl('', Validators.required),
+  game_ID: new FormControl('', Validators.required),
   })
-  nameForm: FormGroup = new FormGroup({
-    name: new FormControl('', [Validators.required, this.nameValidator()])
-  })
+
+  constructor(){
+    super();
+  }
+
   submitJoinForm() {
-    this.gameService.getGameByID( this.joinForm.get('gameID')?.value ?? -1).subscribe( value => {
-      this.game = value
+    const id = this.joinForm.get('game_ID')?.value;
+    this.gameService.getGameByID(Number(id)).subscribe( value => {
+      if (value.canJoin){
+        this.game = value
+        this.isGame = true;
+      }
     })
   }
 
   submitNameForm() {
-    this.gameService.joinGame(this.nameForm.get('name')?.value ?? "", this.game?.game_ID ?? -1).subscribe( value => {
-      this.stompService.connect();
-      this.stompService.subscribeToGame(value.game_ID);
-      this.notificationService.initialize();
-
-      this.router.navigate([`create/${value.game_ID}`]);
-    })
-  }
-
-  nameValidator(): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null => {
-      const value = control.value?.trim();
-      if (!value) return null;
-      const alreadyUsed = this.game!.players.some(player => player.name === value);
-      return alreadyUsed ? {nameTaken: true} : null;
-    };
+    this.gameService.setOnline(this.game?.game_ID ?? -1).subscribe(() => {
+    this.join()
+    this.stompService.connect();
+     this.stompService.connectionStatus$.pipe(
+            filter(isConnected => isConnected), 
+            take(1)                             
+          )
+          .subscribe(() => {
+            this.stompService.subscribeToGame(this.game.game_ID);
+            this.notificationService.initialize();
+            this.router.navigate([`create/${this.game.game_ID}`]);
+          });
+  });
   }
 }

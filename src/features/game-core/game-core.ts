@@ -6,7 +6,7 @@ import { GameService } from '../services/game-service';
 import { Player } from '../../core/models/player';
 import { SongCard } from "../song-card/song-card";
 import { ActionService } from '../services/action-service';
-import { firstValueFrom, of, switchMap, tap } from 'rxjs';
+import { firstValueFrom, of, Subscription, switchMap, tap } from 'rxjs';
 import { PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SongWrapper } from '../models/song-wrapper';
@@ -16,6 +16,7 @@ import { GameAction } from '../models/game-action';
 import { BoardObject } from '../models/board-object';
 import { GameToken } from '../token/game-token';
 import { TimerBarComponent } from '../timer-bar-component/timer-bar-component';
+import { NotificationService } from '../../core/services/notification-service';
 
 @Component({
   selector: 'app-game-core',
@@ -29,13 +30,15 @@ export class GameCore implements OnInit, OnDestroy{
   @ViewChild(TimerBarComponent) timerBar!: TimerBarComponent;
 
 
-  spotifyPlayerService: SpotifyPlayerService = inject(SpotifyPlayerService);
-  gameService: GameService = inject(GameService);
-  actionService: ActionService = inject(ActionService);
+  private spotifyPlayerService: SpotifyPlayerService = inject(SpotifyPlayerService);
+  private gameService: GameService = inject(GameService);
+  private actionService: ActionService = inject(ActionService);
+  private notificationService: NotificationService = inject(NotificationService);
   private route = inject(ActivatedRoute);
   private keyListener: (() => void) | null = null;
   private renderer: Renderer2 = inject(Renderer2);
   private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
+  private subscription: Subscription | null = null;
   game: Game = {} as Game;
   currentPlayer: Player = {} as Player;
   songsViewList: (BoardObject | null)[] = [];
@@ -49,7 +52,12 @@ export class GameCore implements OnInit, OnDestroy{
   ngOnInit() {
     this.spotifyPlayerService.init();
     this.bindings = JSON.parse(sessionStorage.getItem('bindings') || '[]') as PlayerBinding[];
-    this.setUpNewTurn()
+    this.setUpNewTurn();
+    if (this.game.isOnline){
+      this.subscription = this.notificationService.refresh$.subscribe(() => {
+      this.gameService.getGameByID(this.game.game_ID).subscribe(game => this.game = game);
+      })
+    }
   }
 
   activateKeybindings() {
@@ -82,6 +90,7 @@ export class GameCore implements OnInit, OnDestroy{
 
   ngOnDestroy() {
     this.deactivateKeybindings();
+    if(this.subscription) this.subscription?.unsubscribe();
   }
 
 

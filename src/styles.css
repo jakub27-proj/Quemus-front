@@ -16,7 +16,7 @@ button {
     font-size: 28px;
     font-family: sans-serif;
     border-color: white;
-    border-radius: 4px;
+    border-radius: 8px;
 }
 button:disabled {
     background-color: grey;
@@ -85,6 +85,12 @@ td {
     border-radius: 3px;
 }
 
-
+.title {
+    text-align: center;
+    color: var(--text-color);
+    font-size: large;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+}
 
 html, body { height: 100%; }

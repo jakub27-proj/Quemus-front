@@ -1,9 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import {filter} from 'rxjs';
+import {filter, take} from 'rxjs';
 import {StompService} from '../services/stomp-service';
 import {GameService} from '../../features/services/game-service';
-import {NotificationService} from '../../features/notification-service';
+import {NotificationService} from '../services/notification-service';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
@@ -30,15 +30,21 @@ export class App {
     this.gameService.createGame(false, 1000).subscribe(value => {
       console.log(value.game_ID);
       this.stompService.connect();
-      this.stompService.connectionStatus$.asObservable().subscribe(isConnected => {
-        if(isConnected){
-           this.stompService.subscribeToGame(value.game_ID);
-           this.notificationService.initialize();
-        }
-      })
+       this.stompService.connectionStatus$.pipe(
+        filter(isConnected => isConnected), 
+        take(1)                             
+      )
+      .subscribe(() => {
+        this.stompService.subscribeToGame(value.game_ID);
+        this.notificationService.initialize();
+      });
+
+
       this.router.navigate([`create/${value.game_ID}`]);
     })
   }
-  joinGame(){}
+  joinGame(){
+    this.router.navigate([`join`]);
+  }
 
 }

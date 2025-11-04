@@ -49,4 +49,8 @@ export class GameService {
     .set('game_ID', game_ID);
     return this.http.delete("/api/game",{params});
    }
+
+   setOnline(game_ID: number){
+    return this.http.put("/api/game/online", game_ID);
+   }
 }

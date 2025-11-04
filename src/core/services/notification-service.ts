@@ -1,7 +1,7 @@
 import {inject, Injectable} from '@angular/core';
-import { StompService } from '../core/services/stomp-service';
+import { StompService } from './stomp-service';
 import {filter, Subject, takeUntil} from 'rxjs';
-import {GameNotification} from '../core/models/gameNotification';
+import {GameNotification} from '../models/gameNotification';
 import { Router } from '@angular/router';
 
 @Injectable({
@@ -11,6 +11,8 @@ export class NotificationService {
   private stompService: StompService = inject(StompService);
   private destroy$ = new Subject<void>();
   private router: Router = inject(Router);
+  private refreshSubject = new Subject<void>();
+  refresh$ = this.refreshSubject.asObservable();
 
   initialize() {
     this.stompService.gameMessages$.pipe(
@@ -26,8 +28,12 @@ export class NotificationService {
     try {
       switch (notification.type) {
         case 'REFRESH':
+          this.refreshSubject.next();
+          break;
         case 'END':
           this.router.navigate([`end/${notification.message}`]);
+          this.stompService.disconnect();
+          this.destroy();
           break;
         default:
           console.warn('Unhandled notification type:', notification.type);
