@@ -26,10 +26,18 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
     let id: number = Number(param);
     this.gameService.getGameByID(id).subscribe(game => {
       this.game = game;
+      if (this.game.playlist) {
+        this.setImage(this.game.playlist.images[0].url);
+      }
     })
     this.subscription = this.notificationService.refresh$.subscribe(type => {
     if(type === 'REFRESH'){
-      this.gameService.getGameByID(this.game.game_ID).subscribe(game => this.game = game);
+      this.gameService.getGameByID(this.game.game_ID).subscribe(game =>{
+         this.game = game
+        if (this.game.playlist) {
+          this.setImage(this.game.playlist.images[0].url);
+        }
+      });
     }})
   }
 

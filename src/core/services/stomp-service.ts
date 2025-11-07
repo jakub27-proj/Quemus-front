@@ -80,9 +80,9 @@ export class StompService {
     console.log(`🎮 Subscribed to ${topic}`);
   }
 
-  sendNotification(gameId: number, notification: Notification) {
+  sendNotification(gameId: number, notification: GameNotification) {
     if (this.connected && this.stompClient) {
-      const destination = `/app/game/${gameId}/sendMessage`;
+      const destination = `/topic/game/${gameId}`;
 
       this.stompClient.publish({
         destination: destination,

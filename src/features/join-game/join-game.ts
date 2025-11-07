@@ -43,7 +43,7 @@ export class JoinGame extends PlayerCreator {
 
   submitNameForm() {
     this.gameService.setOnline(this.game?.game_ID ?? -1).subscribe(() => {
-    this.join()
+    this.join();
     this.stompService.connect();
      this.stompService.connectionStatus$.pipe(
             filter(isConnected => isConnected), 

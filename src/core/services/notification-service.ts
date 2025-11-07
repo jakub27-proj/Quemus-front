@@ -36,6 +36,12 @@ export class NotificationService {
         case 'REFRESH_ACTIONS':
           this.refreshSubject.next('REFRESH_ACTIONS');
           break;
+        case 'TIME_START':
+          this.refreshSubject.next('TIME_START');
+          break;
+        case 'TIME_STOP':
+          this.refreshSubject.next('TIME_STOP');
+          break;
         case 'END':
           this.router.navigate([`end/${notification.message}`]);
           this.stompService.disconnect();

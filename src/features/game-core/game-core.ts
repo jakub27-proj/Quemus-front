@@ -6,7 +6,7 @@ import { GameService } from '../services/game-service';
 import { Player } from '../../core/models/player';
 import { SongCard } from "../song-card/song-card";
 import { ActionService } from '../services/action-service';
-import { firstValueFrom, of, Subscription, switchMap, tap } from 'rxjs';
+import { of, Subscription, switchMap } from 'rxjs';
 import { PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SongWrapper } from '../models/song-wrapper';
@@ -17,6 +17,7 @@ import { BoardObject } from '../models/board-object';
 import { GameToken } from '../token/game-token';
 import { TimerBarComponent } from '../timer-bar-component/timer-bar-component';
 import { NotificationService } from '../../core/services/notification-service';
+import { StompService } from '../../core/services/stomp-service';
 
 @Component({
   selector: 'app-game-core',
@@ -29,7 +30,7 @@ export class GameCore implements OnInit, OnDestroy{
   @ViewChild('unknownSong') unknownSongRef!: ElementRef;
   @ViewChild(TimerBarComponent) timerBar!: TimerBarComponent;
 
-
+  private stompService: StompService = inject(StompService);
   private spotifyPlayerService: SpotifyPlayerService = inject(SpotifyPlayerService);
   private gameService: GameService = inject(GameService);
   private actionService: ActionService = inject(ActionService);
@@ -69,6 +70,14 @@ export class GameCore implements OnInit, OnDestroy{
             this.game.actions = actions;
           })
         }
+        else if (type === 'STOP_TIME') {
+          this.timerBar.stop();
+          this.deactivateKeybindings();
+        }
+        else if (type === 'START_TIME') {
+          this.timerBar.start();
+          this.enableTokenUsage();
+        }
       })
    
   }
@@ -82,6 +91,9 @@ export class GameCore implements OnInit, OnDestroy{
       if (player && !player.hasTurn && !hasMadeAction){
         this.actionService.useToken(this.game.game_ID, player.id).subscribe(value => {
           if(value){
+            if (this.game.isOnline) {
+              this.stompService.sendNotification(this.game.game_ID, {type: "STOP_TIME", message: ""}); 
+            }
             this.timerBar.stop();
             console.log(player)
             this.currentPlayer = player;
@@ -169,6 +181,9 @@ export class GameCore implements OnInit, OnDestroy{
           this.isWaitingForTokenUsage = false;
         }
         this.currentPlayer = {} as Player;
+        if(this.game.isOnline) {
+          this.stompService.sendNotification(this.game.game_ID, {type: "START_TIME", message: ""});
+        }
         this.timerBar.start()
         this.enableTokenUsage();
         this.cdr.detectChanges();

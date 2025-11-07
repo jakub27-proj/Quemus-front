@@ -15,6 +15,7 @@ export class ActionService {
     .set('game_ID', game_ID);
      return this.http.get<GameAction[]>("/api/action", {params})
    }
+   
    checkTitle(guess: string, game_ID: number, player_ID: number){
     let params = new HttpParams()
     .set('game_ID', game_ID)
