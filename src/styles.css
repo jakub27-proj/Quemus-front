@@ -8,6 +8,11 @@
     --error-color: darkred;
 }
 
+h1 {
+    font-size: 120px;
+    -webkit-text-stroke: 2px var(--secondary-color);
+}
+
 button {
     background-color: var(--accent-color);
     color: var(--text-color);

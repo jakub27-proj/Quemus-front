@@ -12,7 +12,7 @@ import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { SongWrapper } from '../models/song-wrapper';
 import { PlayerBinding } from '../models/player-binding';
 import { PlayerView } from "../player-view/player-view";
-import { GameAction } from '../models/game-action';
+import { GameAction } from '../../core/models/game-action';
 import { BoardObject } from '../models/board-object';
 import { GameToken } from '../token/game-token';
 import { TimerBarComponent } from '../timer-bar-component/timer-bar-component';
@@ -47,17 +47,20 @@ export class GameCore implements OnInit, OnDestroy{
   isGuessButtonDisabled: boolean = false;
   bindings: PlayerBinding[] = [];
   isWaitingForTokenUsage: boolean = false;
-  actionList: GameAction[] = [];
 
   ngOnInit() {
     this.spotifyPlayerService.init();
-    this.bindings = JSON.parse(sessionStorage.getItem('bindings') || '[]') as PlayerBinding[];
-    this.setUpNewTurn();
-    if (this.game.isOnline){
-      this.subscription = this.notificationService.refresh$.subscribe(() => {
-      this.gameService.getGameByID(this.game.game_ID).subscribe(game => this.game = game);
-      })
-    }
+    const gameId = Number(this.route.snapshot.paramMap.get('id'));
+    this.gameService.getGameByID(gameId).subscribe(value => {
+      this.game = value;
+      this.bindings = JSON.parse(sessionStorage.getItem('bindings') || '[]') as PlayerBinding[];
+      this.setUpNewTurn();
+      if (this.game.isOnline){
+        this.subscription = this.notificationService.refresh$.subscribe(() => {
+        this.gameService.getGameByID(this.game.game_ID).subscribe(game => this.game = game);
+        })
+      }
+    })
   }
 
   activateKeybindings() {
@@ -65,7 +68,7 @@ export class GameCore implements OnInit, OnDestroy{
       console.log('Key pressed:', event.key);
       const bindingName = this.bindings.find(b => b.key === event.key)?.name;
       const player: Player | undefined = this.game.players.find(player => bindingName === player.name);
-      const hasMadeAction: GameAction | undefined = this.actionList.find(action => action.player === player);
+      const hasMadeAction: GameAction | undefined = this.game.actions.find(action => action.player === player);
       if (player && !player.hasTurn && !hasMadeAction){
         this.actionService.useToken(this.game.game_ID, player.id).subscribe(value => {
           if(value){
@@ -137,27 +140,29 @@ export class GameCore implements OnInit, OnDestroy{
       }
     ).onfinish = () => {
       const minusIndex = this.calculateIndexes()
-      this.actionList.push({player: this.currentPlayer, index: this.index - minusIndex});
-      document.body.removeChild(clone);
-      if(isSong){
-        const newSong: SongWrapper = {
-        ...this.game.currentSong!,
-        isHidden: true,
-        backgroundColor: 'var(--accent-color)'
-      };
-        this.songsViewList.splice(this.index + 2, 0, new BoardObject(newSong));
-        this.game.currentSong = null;
-      }else{
-        const boardObject: BoardObject = new BoardObject(null);
-        boardObject.signTokenToPlayer(this.currentPlayer);
-        this.songsViewList.splice(this.index + 2, 0, boardObject);
-        this.currentPlayer.specialTokens = this.currentPlayer.specialTokens - 1
-        this.isWaitingForTokenUsage = false;
-      }
-      this.currentPlayer = {} as Player;
-      this.timerBar.start()
-      this.enableTokenUsage();
-      this.cdr.detectChanges();
+      this.actionService.addAction(this.game.game_ID, {player: this.currentPlayer, index: this.index - minusIndex}).subscribe(value => {
+        this.game.actions = value
+        document.body.removeChild(clone);
+        if(isSong){
+          const newSong: SongWrapper = {
+          ...this.game.currentSong!,
+          isHidden: true,
+          backgroundColor: 'var(--accent-color)'
+        };
+          this.songsViewList.splice(this.index + 2, 0, new BoardObject(newSong));
+          this.game.currentSong = null;
+        }else{
+          const boardObject: BoardObject = new BoardObject(null);
+          boardObject.signTokenToPlayer(this.currentPlayer);
+          this.songsViewList.splice(this.index + 2, 0, boardObject);
+          this.currentPlayer.specialTokens = this.currentPlayer.specialTokens - 1
+          this.isWaitingForTokenUsage = false;
+        }
+        this.currentPlayer = {} as Player;
+        this.timerBar.start()
+        this.enableTokenUsage();
+        this.cdr.detectChanges();
+      })
     };
   }
   checkTitleOrArtist() {
@@ -220,66 +225,42 @@ export class GameCore implements OnInit, OnDestroy{
     return false;
   }
   disableTokenButton(){
-    if(this.actionList.find(action => this.index === action.index)) return true;
+    if(this.game.actions.find(action => this.index === action.index)) return true;
+    if(this.game.actions.find(action => this.index === action.index + 1)) return true;
     return false;
   }
 
   calculateIndexes(): number{
     let idx = 0;
-    for(const action of this.actionList){
+    for(const action of this.game.actions){
       if(action.index < this.index){
         idx += 1;
       }
     }
-    console.log("minus idx " + idx)
     return idx;
   }
 
 
   async onTimerFinished() {
-    for (const action of this.actionList) {
-      let value: boolean;
-
-      if (action.player.hasTurn) {
-        value = await firstValueFrom(this.actionService.checkSong(action.index, this.game.game_ID, action.player.id));
-      } else {
-        value = await firstValueFrom(this.actionService.checkToken(action.index, this.game.game_ID, action.player.id));
-      }
-
-      console.log("Guess result:", value);
-
-      if (value) {
-        this.timerBar.reset();
-        this.guess.reset();
-        await this.spotifyPlayerService.stop();
-        this.setUpNewTurn();
-        return;
-      }
-    }
     await this.spotifyPlayerService.stop();
+    this.actionService.executeActions(this.game.game_ID).subscribe(value => {
+    this.game = value;
+    console.log(value);
     this.timerBar.reset();
     this.guess.reset();
-    this.actionService.newTurn(this.game.game_ID).subscribe(_ =>
     this.setUpNewTurn()
-    );
+    })
   }
 
 
   private setUpNewTurn(){
-    this.deactivateKeybindings()
-    this.actionList = [];
+    this.deactivateKeybindings(); 
     this.index = 0;
     this.isGuessButtonDisabled = false;
     this.isWaitingForTokenUsage = false;
-    const gameId = Number(this.route.snapshot.paramMap.get('id'));
-    this.gameService.getGameByID(gameId).pipe(
-      tap(game => {
-        this.game = game;
-        this.currentPlayer = this.findCurrentPlayersTurn();
-        this.songsViewList = this.getCenteredSongSlots();
-      }),
-      switchMap(game => this.actionService.setNextSongToGuess(game.game_ID))
-    ).subscribe( value => {
+    this.currentPlayer = this.findCurrentPlayersTurn();
+    this.songsViewList = this.getCenteredSongSlots();
+    this.actionService.setNextSongToGuess(this.game.game_ID).subscribe( value => {
       this.game.currentSong = value;
       this.cdr.detectChanges();
     });

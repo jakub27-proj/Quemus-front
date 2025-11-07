@@ -28,11 +28,21 @@ img {
 }
 
 .joinform {
-    margin-top: 20%;
+    margin-top: 5%;
     margin-left: 20%;
     max-width: 60%;
     max-height: 5%;
 }
+
 input {
     border-radius: 4px;
+}
+
+.title {
+    display: flex;
+    width: 40%;
+    margin-top: 0;
+    margin-left: 30%;
+    justify-content: center;
+    align-items: center;
 }

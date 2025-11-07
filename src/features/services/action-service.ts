@@ -2,6 +2,8 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { PlaylistedTrack, Track } from "@spotify/web-api-ts-sdk";
 import { map } from "rxjs";
+import { Game } from "../../core/models/game";
+import { GameAction } from "../../core/models/game-action";
 
 @Injectable({
   providedIn: 'root'
@@ -34,25 +36,16 @@ export class ActionService {
     map(response => response === 'true')
     );
    }
-
-   checkSong(index: number, game_ID: number, player_ID: number){
+   executeActions(game_ID: number){
     let params = new HttpParams()
-    .set('game_ID', game_ID)
-    .set('player_ID', player_ID)
-    .set('index', index);
-    return this.http.get<string>("/api/action/check/song", {params: params, responseType: 'text' as 'json'}).pipe(
-    map(response => response === 'true')
-    );
+    .set('game_ID', game_ID);
+     return this.http.get<Game>("/api/action/execute/action", {params})
    }
 
-   checkToken(index: number, game_ID: number, player_ID: number){
+   addAction(game_ID: number, action: GameAction){
     let params = new HttpParams()
-    .set('game_ID', game_ID)
-    .set('player_ID', player_ID)
-    .set('index', index);
-    return this.http.get<string>("/api/action/check/token", {params: params, responseType: 'text' as 'json'}).pipe(
-    map(response => response === 'true')
-    );
+    .set('game_ID', game_ID);
+     return this.http.put<GameAction[]>("/api/action/add/action", action, {params})
    }
 
    useToken(game_ID: number, player_ID: number){
@@ -62,11 +55,5 @@ export class ActionService {
     return this.http.get<string>("/api/action/use/token", {params: params, responseType: 'text' as 'json'}).pipe(
     map(response => response === 'true')
     );
-   }
-
-   newTurn(game_ID: number){
-    let params = new HttpParams()
-    .set('game_ID', game_ID);
-    return this.http.get<PlaylistedTrack<Track>>("/api/action/turn", {params})
    }
 }

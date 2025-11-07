@@ -1,12 +1,15 @@
-@if(!isGame){
-  <form [formGroup]="joinForm" (submit)="submitJoinForm()" class="joinform">
-    <input type="number" formControlName="game_ID" placeholder="Enter game ID">
-    <button type="submit">Submit</button>
-  </form>
-} @else {
-  <form (submit)="submitNameForm()" [formGroup]="playerForm" class="joinform">  
-    <input type="text" formControlName="name" placeholder="Enter name"/>
-    <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
-    <button type="submit" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()">Add</button>
-  </form>
-}
+<div class="title">
+ <h1><b>QueMus</b></h1>
+</div>
+  @if(!isGame){
+    <form [formGroup]="joinForm" (submit)="submitJoinForm()" class="joinform">
+      <input type="number" formControlName="game_ID" placeholder="Enter game ID">
+      <button type="submit">Submit</button>
+    </form>
+  } @else {
+    <form (submit)="submitNameForm()" [formGroup]="playerForm" class="joinform">  
+      <input type="text" formControlName="name" placeholder="Enter name"/>
+      <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
+      <button type="submit" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()">Add</button>
+    </form>
+  }

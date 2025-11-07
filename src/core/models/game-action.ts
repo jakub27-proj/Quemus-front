@@ -1,4 +1,4 @@
-import { Player } from "../../core/models/player";
+import { Player } from "./player";
 
 export interface GameAction {
     player: Player,
