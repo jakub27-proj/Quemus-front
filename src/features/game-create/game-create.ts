@@ -1,6 +1,6 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { NotificationService } from '../../core/services/notification-service';
 import { Subscription } from 'rxjs';
@@ -27,9 +27,10 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
     this.gameService.getGameByID(id).subscribe(game => {
       this.game = game;
     })
-    this.subscription = this.notificationService.refresh$.subscribe(() => {
-    this.gameService.getGameByID(this.game.game_ID).subscribe(game => this.game = game);
-    })
+    this.subscription = this.notificationService.refresh$.subscribe(type => {
+    if(type === 'REFRESH'){
+      this.gameService.getGameByID(this.game.game_ID).subscribe(game => this.game = game);
+    }})
   }
 
   addPlaylist(){

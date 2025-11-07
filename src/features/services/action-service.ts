@@ -1,6 +1,5 @@
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
-import { PlaylistedTrack, Track } from "@spotify/web-api-ts-sdk";
 import { map } from "rxjs";
 import { Game } from "../../core/models/game";
 import { GameAction } from "../../core/models/game-action";
@@ -11,12 +10,11 @@ import { GameAction } from "../../core/models/game-action";
 export class ActionService {
    http: HttpClient = inject(HttpClient);
 
-   setNextSongToGuess(game_ID: number){
-    let params = new HttpParams()
+   getActions(game_ID: number) {
+     let params = new HttpParams()
     .set('game_ID', game_ID);
-    return this.http.get<PlaylistedTrack<Track>>("/api/action/setsong", {params})
+     return this.http.get<GameAction[]>("/api/action", {params})
    }
-   
    checkTitle(guess: string, game_ID: number, player_ID: number){
     let params = new HttpParams()
     .set('game_ID', game_ID)

@@ -1,8 +1,8 @@
 import {inject, Injectable} from '@angular/core';
 import { StompService } from './stomp-service';
 import {filter, Subject, takeUntil} from 'rxjs';
-import {GameNotification} from '../models/gameNotification';
 import { Router } from '@angular/router';
+import { GameNotification } from '../models/gameNotification';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +11,7 @@ export class NotificationService {
   private stompService: StompService = inject(StompService);
   private destroy$ = new Subject<void>();
   private router: Router = inject(Router);
-  private refreshSubject = new Subject<void>();
+  private refreshSubject = new Subject<String>();
   refresh$ = this.refreshSubject.asObservable();
 
   initialize() {
@@ -27,8 +27,14 @@ export class NotificationService {
   private handleNotification(notification: GameNotification) {
     try {
       switch (notification.type) {
+        case 'START':
+          this.router.navigate([`game/${notification.message}`])
+          break;
         case 'REFRESH':
-          this.refreshSubject.next();
+          this.refreshSubject.next('REFRESH');
+          break;
+        case 'REFRESH_ACTIONS':
+          this.refreshSubject.next('REFRESH_ACTIONS');
           break;
         case 'END':
           this.router.navigate([`end/${notification.message}`]);

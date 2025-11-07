@@ -55,12 +55,22 @@ export class GameCore implements OnInit, OnDestroy{
       this.game = value;
       this.bindings = JSON.parse(sessionStorage.getItem('bindings') || '[]') as PlayerBinding[];
       this.setUpNewTurn();
-      if (this.game.isOnline){
-        this.subscription = this.notificationService.refresh$.subscribe(() => {
-        this.gameService.getGameByID(this.game.game_ID).subscribe(game => this.game = game);
-        })
-      }
     })
+    
+      this.subscription = this.notificationService.refresh$.subscribe(type => {
+        if(type === 'REFRESH'){
+          this.gameService.getGameByID(this.game.game_ID).subscribe(game => {
+          this.game = game
+          this.setUpNewTurn();
+          });
+        }
+        else if (type === 'REFRESH_ACTIONS') {
+          this.actionService.getActions(this.game.game_ID).subscribe(actions => {
+            this.game.actions = actions;
+          })
+        }
+      })
+   
   }
 
   activateKeybindings() {
@@ -240,7 +250,6 @@ export class GameCore implements OnInit, OnDestroy{
     return idx;
   }
 
-
   async onTimerFinished() {
     await this.spotifyPlayerService.stop();
     this.actionService.executeActions(this.game.game_ID).subscribe(value => {
@@ -252,7 +261,6 @@ export class GameCore implements OnInit, OnDestroy{
     })
   }
 
-
   private setUpNewTurn(){
     this.deactivateKeybindings(); 
     this.index = 0;
@@ -260,9 +268,5 @@ export class GameCore implements OnInit, OnDestroy{
     this.isWaitingForTokenUsage = false;
     this.currentPlayer = this.findCurrentPlayersTurn();
     this.songsViewList = this.getCenteredSongSlots();
-    this.actionService.setNextSongToGuess(this.game.game_ID).subscribe( value => {
-      this.game.currentSong = value;
-      this.cdr.detectChanges();
-    });
   }
 }

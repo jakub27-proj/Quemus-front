@@ -9,7 +9,7 @@ import {
 import {Router} from '@angular/router';
 import {StompService} from '../../core/services/stomp-service';
 import {NotificationService} from '../../core/services/notification-service';
-import { filter, switchMap, take } from 'rxjs';
+import { filter, take } from 'rxjs';
 import { PlayerCreator } from '../../shared/PlayerCreator';
 
 @Component({
