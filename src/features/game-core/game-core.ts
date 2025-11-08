@@ -242,13 +242,13 @@ export class GameCore implements OnInit, OnDestroy{
   }
 
   validateLeft() {
-    if(this.index == 0) return true;
-    return false;
+    return this.index == 0;
+
   }
 
   validateRight() {
-    if(this.index == this.songsViewList.length - 4) return true;
-    return false;
+    return this.index == this.songsViewList.length - 4;
+
   }
   disableTokenButton(){
     if(this.game.actions.find(action => this.index === action.index)) return true;
