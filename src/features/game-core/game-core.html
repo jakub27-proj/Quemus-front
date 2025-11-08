@@ -27,20 +27,20 @@
     <form (submit)="checkTitleOrArtist()">
         <input type="text" [formControl]="guess" placeholder="Guess song name or one of the authors">
         <button type="submit" [disabled]="!guess.value || isGuessButtonDisabled">Guess</button>
-    </form>    
+    </form>
     }
 </div>
 <div class="decision-bar">
     @if(game.currentSong && checkIfPlayerIsHere() && currentPlayer.hasTurn) {
-        <button (click)="placeCardOrToken('app-song-card', true)" class="decision-but">Place card</button>
+        <button (click)="placeCardOrToken(true)" class="decision-but">Place card</button>
     }@else if (isWaitingForTokenUsage) {
-        <button (click)="placeCardOrToken('app-game-token', false)" [disabled]="disableTokenButton()" class="decision-but">Place Token</button>
+        <button (click)="placeCardOrToken(false)" [disabled]="disableTokenButton()" class="decision-but">Place Token</button>
     }
-    
+
 </div>
 
 <div class="songList">
     @for (player of this.game.players; track $index) {
-        <app-player-view [player]="player"></app-player-view>  
+        <app-player-view [player]="player"></app-player-view>
     }
 </div>

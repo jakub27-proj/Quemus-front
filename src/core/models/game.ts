@@ -10,7 +10,6 @@ export interface Game{
     playlist: Playlist,
     currentSong: PlaylistedTrack<Track> | null
     hasStarted: boolean,
-    isOnline: boolean,
+    online: boolean,
     canJoin: boolean
-    
 }

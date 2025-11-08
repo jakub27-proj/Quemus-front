@@ -16,16 +16,16 @@
                     <button type="reset" (click)="this.resetPlaylist()">X</button>
                 </td>
                 <td>
-                    <img class="bigger-row" [src]="this.safeUrl"> 
+                    <img class="bigger-row" [src]="this.safeUrl">
                 </td>
-    
+
             }@else {
                 <td>
                     <form (submit)="addPlaylist()">
                         <input type="text" [formControl]="this.playlistLink" placeholder="Enter full link to the playlist, you want to play with.">
                         <button type="submit" [disabled]="this.playlistLink.invalid"> Accept </button>
                     </form>
-                </td> 
+                </td>
             }
         </tr>
         <tr>
@@ -36,10 +36,10 @@
                 <td colspan="3">{{player.name}}</td>
             </tr>
         }
-        @if (!this.game.isOnline) {
+        @if (!this.game.online) {
             <tr>
                 <td colspan="3">
-                    <form (submit)="join()" [formGroup]="playerForm">  
+                    <form (submit)="join()" [formGroup]="playerForm">
                             <input type="text" formControlName="name" placeholder="Enter name"/>
                             <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
                             <button type="submit" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()">Add</button>
