@@ -3,6 +3,7 @@ import { StompService } from './stomp-service';
 import {filter, Subject, takeUntil} from 'rxjs';
 import { Router } from '@angular/router';
 import { GameNotification } from '../models/gameNotification';
+import { NotificationType } from '../models/notification-type';
 
 @Injectable({
   providedIn: 'root'
@@ -27,19 +28,22 @@ export class NotificationService {
   private handleNotification(notification: GameNotification) {
     try {
       switch (notification.type) {
-        case 'START':
+        case NotificationType.START:
           this.router.navigate([`game/${notification.message}`])
           break;
-        case 'REFRESH':
+        case NotificationType.REFRESH:
           this.refreshSubject.next('REFRESH');
           break;
-        case 'REFRESH_ACTIONS':
+        case NotificationType.REFRESH_ACTIONS:
           this.refreshSubject.next('REFRESH_ACTIONS');
           break;
-        case 'LOCKED_BY_PLAYER':
+        case NotificationType.LOCKED_BY_PLAYER:
           this.refreshSubject.next(notification.message);
           break;
-        case 'END':
+        case NotificationType.UNLOCKED_BY_PLAYER:
+          this.refreshSubject.next('UNLOCKED_BY_PLAYER');
+          break;
+        case NotificationType.END:
           this.router.navigate([`end/${notification.message}`]);
           this.stompService.disconnect();
           this.destroy();

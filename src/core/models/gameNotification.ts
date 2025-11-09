@@ -1,4 +1,6 @@
+import { NotificationType } from "./notification-type";
+
 export interface GameNotification {
-  type: string;
+  type: NotificationType;
   message: string;
 }

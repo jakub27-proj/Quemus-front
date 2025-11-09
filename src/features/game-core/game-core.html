@@ -33,7 +33,7 @@
 <div class="decision-bar">
     @if(game.currentSong && checkIfPlayerIsHere() && currentPlayer.hasTurn) {
         <button (click)="placeCardOrToken(true)" class="decision-but">Place card</button>
-    }@else if (isWaitingForTokenUsage) {
+    }@else if (isWaitingForTokenUsage && checkIfPlayerIsHere()) {
         <button (click)="placeCardOrToken(false)" [disabled]="disableTokenButton()" class="decision-but">Place Token</button>
     }
 

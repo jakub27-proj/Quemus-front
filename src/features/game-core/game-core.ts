@@ -18,6 +18,7 @@ import { GameToken } from '../token/game-token';
 import { TimerBarComponent } from '../timer-bar-component/timer-bar-component';
 import { NotificationService } from '../../core/services/notification-service';
 import { StompService } from '../../core/services/stomp-service';
+import { NotificationType } from '../../core/models/notification-type';
 
 @Component({
   selector: 'app-game-core',
@@ -68,6 +69,11 @@ export class GameCore implements OnInit, OnDestroy{
       else if (type === 'REFRESH_ACTIONS') {
         this.actionService.getActions(this.game.game_ID).subscribe(actions => {
           this.game.actions = actions;
+          let idx = actions[actions.length - 1].index;
+          if (actions.length !== 1) idx = idx + 1
+          this.index = idx + this.calculateIndexes();
+          this.placeCardOrToken(actions.length === 1);
+          this.game.currentSong = null;
         })
       }
       else if (type === 'UNLOCKED_BY_PLAYER'){
@@ -75,14 +81,16 @@ export class GameCore implements OnInit, OnDestroy{
       }
       else if (!isNaN(Number(type))) {
         this.deactivateKeybindings();
+        this.timerBar.stop();
         this.currentPlayer = this.game.players.find(player => player.id === Number(type)) ?? {} as Player;
-        if (this.checkIfPlayerIsHere()) this.isWaitingForTokenUsage = true;
+        this.isWaitingForTokenUsage = true;
       }
       this.cdr.detectChanges();
     })
   }
 
   activateKeybindings() {
+    this.deactivateKeybindings();
     this.keyListener = this.renderer.listen('window', 'keydown', (event: KeyboardEvent) => {
       console.log('Key pressed:', event.key);
       const bindingName = this.bindings.find(b => b.key === event.key)?.name;
@@ -90,9 +98,9 @@ export class GameCore implements OnInit, OnDestroy{
       const hasMadeAction: GameAction | undefined = this.game.actions.find(action => action.player === player);
       if (player && !player.hasTurn && !hasMadeAction){
         this.actionService.useToken(this.game.game_ID, player.id).subscribe(value => {
-          if(this.game.online){
-            console.log('Sending notification...')
-            this.stompService.sendNotification(this.game.game_ID, {type: "LOCKED_BY_PLAYER", message: `${player.id}`});
+          if(this.game.online && value){
+            this.stompService.sendNotification(this.game.game_ID, {type: NotificationType.LOCKED_BY_PLAYER, message: `${player.id}`});
+            this.deactivateKeybindings();
           }
           else if(value) {
             this.timerBar.stop();
@@ -111,6 +119,7 @@ export class GameCore implements OnInit, OnDestroy{
     if (this.keyListener) {
       this.keyListener();
       this.keyListener = null;
+      console.log("Bindings disabled")
     }
   }
 
@@ -186,10 +195,9 @@ export class GameCore implements OnInit, OnDestroy{
         this.isWaitingForTokenUsage = false;
       }
       if(this.game.online && this.checkIfPlayerIsHere()) {
-        this.stompService.sendNotification(this.game.game_ID, {type: "UNLOCKED_BY_PLAYER", message: `${String(this.currentPlayer.id)}`});
+        this.stompService.sendNotification(this.game.game_ID, {type: NotificationType.UNLOCKED_BY_PLAYER, message: `${String(this.currentPlayer.id)}`});
       }
       this.currentPlayer = {} as Player;
-      this.timerBar.start()
       this.enableTokenUsage();
       this.cdr.detectChanges();
     }
@@ -221,6 +229,7 @@ export class GameCore implements OnInit, OnDestroy{
 
   enableTokenUsage(){
     this.activateKeybindings();
+    this.timerBar.start()
     console.log("Key bindings enabled");
   }
 
