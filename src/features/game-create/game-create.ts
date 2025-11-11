@@ -4,7 +4,7 @@ import { AbstractControl, FormControl, FormsModule, ReactiveFormsModule, Validat
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { NotificationService } from '../../core/services/notification-service';
 import { Subscription } from 'rxjs';
-import { PlayerCreator } from '../../shared/PlayerCreator';
+import { PlayerCreator } from '../../shared/player-creator';
 
 @Component({
   selector: 'app-game-create',
@@ -73,15 +73,22 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   }
 
   playlistLinkValidator(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const value = control.value?.trim();
-    if (!value) return null;
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value?.trim();
+      if (!value) return null;
 
-    const spotifyPattern = /^https?:\/\/open\.spotify\.com\/playlist\/[a-zA-Z0-9]+/;
+      const spotifyPattern = /^https?:\/\/open\.spotify\.com\/playlist\/[a-zA-Z0-9]+/;
 
-    const valid = spotifyPattern.test(value);
-    return valid ? null : { invalidPlaylistLink: true };
-  };}
+      const valid = spotifyPattern.test(value);
+      return valid ? null : { invalidPlaylistLink: true };
+    };
+  }
+
+  backToTheMenu() {
+    this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
+    this.router.navigate(['']);
+    window.location.reload();
+  }
 
   ngOnDestroy(){
   if(this.subscription) this.subscription?.unsubscribe();

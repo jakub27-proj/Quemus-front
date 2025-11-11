@@ -1,7 +1,7 @@
 :root {
     --primary-color: rgb(92, 92, 196);
     --secondary-color: rgb(155, 72, 141);
-    --accent-color: rgb(65, 255, 36);
+    --accent-color: rgb(0, 220, 255);
     --accent2-color: rgb(214, 164, 214);
     --text-color: white;
     --text2-color: black;
@@ -31,6 +31,7 @@ button:hover {
 }
 
 body{
+    max-width: 100%;
     background-image: url('/background.png');
     background-repeat: repeat;
     color: var(--text-color);
@@ -90,12 +91,17 @@ td {
     border-radius: 3px;
 }
 
-.title {
-    text-align: center;
-    color: var(--text-color);
-    font-size: large;
-    margin-top: 1rem;
-    margin-bottom: 1rem;
+html, body { 
+    height: 100%; 
+    overflow-x: hidden;
 }
 
-html, body { height: 100%; }
+.title-div {
+    display: flex;
+    width: 40%;
+    height: 5%;
+    padding-top: 5%;
+    margin-left: 30%;
+    justify-content: center;
+    align-items: center;
+}

@@ -1,54 +1,66 @@
+<div class="title-div">
+    <h1><b> Settings </b></h1>
+</div>
 @if (this.game) {
     <table>
         <tr>
-            <th colspan="3">Game ID</th>
+            <th colspan="5">Game ID</th>
         </tr>
         <tr>
-            <td colspan="3"> {{this.game.game_ID}}</td>
+            <td colspan="5"> {{this.game.game_ID}}</td>
         </tr>
         <tr>
-            <th colspan="3"> Playlist </th>
+            <th colspan="5"> Playlist </th>
         </tr>
         <tr>
             @if(this.game.playlist != null){
-                <td class="bigger-row">
+                <td class="bigger-row" colspan="3">
                     {{this.game.playlist.name}}
-                    <button type="reset" (click)="this.resetPlaylist()">X</button>
                 </td>
-                <td>
+                <td colspan="1">
                     <img class="bigger-row" [src]="this.safeUrl">
+                </td>
+                <td colspan="1">
+                    <button type="reset" (click)="resetPlaylist()" class="but100">X</button>
                 </td>
 
             }@else {
-                <td>
+                <td colspan="4">
                     <form (submit)="addPlaylist()">
                         <input type="text" [formControl]="this.playlistLink" placeholder="Enter full link to the playlist, you want to play with.">
-                        <button type="submit" [disabled]="this.playlistLink.invalid"> Accept </button>
                     </form>
+                </td>
+                <td colspan="1">
+                    <button [disabled]="this.playlistLink.invalid" class="but100" (click)="addPlaylist()"> Accept </button>
                 </td>
             }
         </tr>
         <tr>
-            <th colspan="3"> Players </th>
+            <th colspan="5"> Players </th>
         </tr>
         @for(player of this.game.players; track $index){
             <tr>
-                <td colspan="3">{{player.name}}</td>
+                <td colspan="5">{{player.name}}</td>
             </tr>
         }
-        @if (!this.game.online) {
-            <tr>
-                <td colspan="3">
-                    <form (submit)="join()" [formGroup]="playerForm">
-                            <input type="text" formControlName="name" placeholder="Enter name"/>
-                            <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
-                            <button type="submit" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()">Add</button>
-                    </form>
-                </td>
-            </tr>
-        }
+        <tr>
+            <td colspan="2">
+                <form (submit)="join()" [formGroup]="playerForm">
+                    <input type="text" formControlName="name" placeholder="Enter name"/>
+                </form>
+            </td>
+            <td colspan="2">
+                <form (submit)="join()" [formGroup]="playerForm">
+                    <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
+                </form>
+            </td>
+            <td> 
+                <button (click)="join()" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()" class="but100">Add</button>
+            </td>           
+        </tr>
     </table>
     <div class="navigation-module">
-         <button (click)="this.startGame()" class="big-buttons">Start Game</button>
+        <button (click)="backToTheMenu()" class="big-buttons"> Return </button>
+        <button (click)="this.startGame()" class="big-buttons">Start Game</button>
     </div>
 }

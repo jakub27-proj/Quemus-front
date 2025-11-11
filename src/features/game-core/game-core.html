@@ -1,5 +1,5 @@
 <app-timer-bar-component (finished)="onTimerFinished()"></app-timer-bar-component>
-<div class="songList" #songList>
+<div class="list" #songList>
     <button (click)="goLeft()" [disabled]="validateLeft()">&lt;</button>
     @for (song of songsViewList.slice(index, index + 4); track $index){
         @if (song) {
@@ -39,7 +39,7 @@
 
 </div>
 
-<div class="songList">
+<div class="list">
     @for (player of this.game.players; track $index) {
         <app-player-view [player]="player"></app-player-view>
     }

@@ -10,7 +10,7 @@ import {Router} from '@angular/router';
 import {StompService} from '../../core/services/stomp-service';
 import {NotificationService} from '../../core/services/notification-service';
 import { filter, take } from 'rxjs';
-import { PlayerCreator } from '../../shared/PlayerCreator';
+import { PlayerCreator } from '../../shared/player-creator';
 
 @Component({
   selector: 'app-join-game',
