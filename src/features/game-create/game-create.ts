@@ -86,8 +86,7 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
 
   backToTheMenu() {
     this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
-    this.router.navigate(['']);
-    window.location.reload();
+    this.router.navigate(['/']);
   }
 
   ngOnDestroy(){
