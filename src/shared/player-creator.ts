@@ -11,7 +11,7 @@ export class PlayerCreator {
         name: new FormControl('', [Validators.required,this.nameValidator()]),
         binding: new FormControl('', [Validators.required, this.bindingValidator()])
     });
-    bindings: PlayerBinding[] = [];
+    bindings: PlayerBinding[] = this.getBindings();
 
     nameValidator(): ValidatorFn {
         return (control: AbstractControl): ValidationErrors | null => {
@@ -54,6 +54,10 @@ export class PlayerCreator {
       this.playerForm.get('name')?.setValue("");
       this.playerForm.get('binding')?.setValue("");
     })
-  }
+    }
+    getBindings(): PlayerBinding[]{
+        const bindingsJson = sessionStorage.getItem('bindings');
+        return bindingsJson ? JSON.parse(bindingsJson) : [];
+    }
 
 }

@@ -11,7 +11,7 @@ export class GameToken {
   player = input<Player | undefined>();
   
   ngOnInit(){
-    console.log("Creating token vis")
+    console.log("Creating token")
   }
 }
 

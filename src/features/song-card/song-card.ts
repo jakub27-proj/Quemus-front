@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, input, ViewChild } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { Track } from '@spotify/web-api-ts-sdk';
 import { SpotifyPlayerService } from '../services/spotify-player-service';
@@ -11,12 +11,51 @@ import { SpotifyPlayerService } from '../services/spotify-player-service';
   standalone: true
 })
 export class SongCard {
+  @ViewChild('artistsContainer', { read: ElementRef }) artistsContainer!: ElementRef;
+  @ViewChild('scrollArea', { read: ElementRef }) scrollArea!: ElementRef;
+  @ViewChild('cardHeader', { read: ElementRef }) cardHeader!: ElementRef;
+  @ViewChild('cardContent', { read: ElementRef }) cardContent!: ElementRef;
+  @ViewChild('titleRef') titleRef!: ElementRef;
+  cardContainer!: ElementRef;
+  @ViewChild('cardContainer', { read: ElementRef }) 
+  set cardContainerSetter(el: ElementRef | undefined) {
+    if (!el) return;
+    this.cardContainer = el;
+    this.initResizeObserver();
+}
+
   song = input<Track | undefined>();
-  isHidden = input<boolean | undefined>();
+  isHidden = input<boolean>();
   spotifyPlayerService: SpotifyPlayerService = inject(SpotifyPlayerService);
-  
-  
-  ngOnInit(){
-    console.log(this.song())
+  shouldLoopArtist = false;
+  shouldLoopTitle = false;
+  private resizeObserver!: ResizeObserver;
+  private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
+
+  private initResizeObserver() {
+    if (this.artistsContainer?.nativeElement && this.cardContainer.nativeElement && !this.isHidden()) {
+    this.resizeObserver = new ResizeObserver(() => {
+      this.adjustScrollAreaHeight();
+    });
+    this.resizeObserver.observe(this.artistsContainer.nativeElement);
+    }
+  }
+
+  ngOnDestroy() {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+    }
+  }
+
+  private adjustScrollAreaHeight() {
+    const title = this.titleRef.nativeElement.clientHeight;
+    const space = this.cardHeader.nativeElement.scrollHeight;
+    this.shouldLoopTitle = title > space - 16;
+    console.log(this.song()?.name + " " + this.shouldLoopTitle)
+
+    const artist = this.artistsContainer.nativeElement.clientHeight;
+    const artistSpace = this.scrollArea.nativeElement.scrollHeight;
+    this.shouldLoopArtist = artist > artistSpace;
+    this.cdr.detectChanges();
   }
 }

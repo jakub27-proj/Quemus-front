@@ -2,14 +2,16 @@
     <div class="hasTurn">
         <img src="/user.png" alt="png">
         <h4> {{player()?.name}}</h4>
+        <h4> Points: {{player()?.points! + 1}} </h4>
         <h4> Binding: {{getBinding()}}</h4>
-        <h3> Tokens: {{player()?.specialTokens}} </h3>
+        <h4> Tokens: {{player()?.specialTokens}} </h4>
     </div>
 }@else{
     <div>
         <img src="/user.png" alt="png">
-        <h3> {{player()?.name}}</h3>
-        <h3> Binding: {{getBinding()}}</h3>
-        <h3> Tokens: {{player()?.specialTokens}} </h3>   
+        <h4> {{player()?.name}}</h4>
+        <h4> Points: {{player()?.points! + 1}} </h4>
+        <h4> Binding: {{getBinding()}}</h4>
+        <h4> Tokens: {{player()?.specialTokens}} </h4>   
     </div>
 }

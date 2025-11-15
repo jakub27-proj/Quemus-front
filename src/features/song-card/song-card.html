@@ -1,23 +1,35 @@
-    @if(!isHidden()){
-        <mat-card class="square-card">
-            <mat-card-header>
-                    <mat-card-title>{{song()?.name}}</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <p>{{song()?.album?.release_date?.substring(0,4)}}</p>
-            </mat-card-content>
-            <mat-card-subtitle>
+<div class="flip-container" [class.flipped]="isHidden()">
+  <div class="flipper">
+    <div class="front">
+      @if (!isHidden()) {
+        <mat-card class="square-card" #cardContainer>
+          <mat-card-header class="scroll-vertical-title" #cardHeader>
+            <mat-card-title #titleRef [class.scroll-animation-title]="shouldLoopTitle">{{ song()?.name }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content #cardContent>
+            <p>{{ song()?.album?.release_date?.substring(0, 4) }}</p>
+          </mat-card-content>
+              <div class="scroll-vertical-artist" #scrollArea>
+                <mat-card-subtitle [class.scroll-animation-artist]="shouldLoopArtist"  #artistsContainer>
                 @for (artist of song()?.artists; track $index) {
-                    <p>{{artist.name}}</p>
+                  <p>{{ artist.name }}</p>
                 }
-            </mat-card-subtitle>
-        </mat-card>     
-    }@else{
-        <mat-card class="square-card" (click)="this.spotifyPlayerService.play(song()?.uri ?? '')">
-            <mat-card-header class="guess-font">
-                <p>?<p>
-            </mat-card-header>
-        </mat-card> 
-    }
+                </mat-card-subtitle>
+              </div>
+         </mat-card>
+      }
+    </div>
+    <div class="back">
+      @if (isHidden()) {
+        <mat-card class="square-card" (click)="spotifyPlayerService.play(song()?.uri ?? '')">
+          <mat-card-header class="guess-font">
+            <p>?</p>
+          </mat-card-header>
+        </mat-card>
+      }
+    </div>
+  </div>
+</div>
+
 
    

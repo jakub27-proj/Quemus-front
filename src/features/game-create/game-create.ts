@@ -55,18 +55,15 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   resetPlaylist(){
     this.gameService.resetPlaylist(this.game.game_ID).subscribe(value => {
       this.game = value;
-      console.log("Playlist: " + this.game.playlist)
     })
   }
 
   setImage(url: string) {
     if(!url.startsWith("https")) return;
     this.safeUrl = this.sanitizer.bypassSecurityTrustUrl(url);
-    console.log("Safe url: " + url)
   }
 
   startGame() {
-    console.log("Start Game: " + this.game.game_ID);
     this.gameService.startGame(this.game.game_ID).subscribe(_ =>
       this.router.navigate([`game/${this.game.game_ID}`])
     );
@@ -84,8 +81,9 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
     };
   }
 
-  backToTheMenu() {
+  backToTheMenu() { 
     this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
+    sessionStorage.clear();
     this.router.navigate(['/']);
   }
 

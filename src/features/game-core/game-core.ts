@@ -6,7 +6,7 @@ import { GameService } from '../services/game-service';
 import { Player } from '../../core/models/player';
 import { SongCard } from "../song-card/song-card";
 import { ActionService } from '../services/action-service';
-import { of, Subscription, switchMap } from 'rxjs';
+import { firstValueFrom, of, Subscription, switchMap } from 'rxjs';
 import { PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SongWrapper } from '../models/song-wrapper';
@@ -276,14 +276,28 @@ export class GameCore implements OnInit, OnDestroy{
 
   async onTimerFinished() {
     await this.spotifyPlayerService.stop();
-    this.actionService.executeActions(this.game.game_ID).subscribe(value => {
+
+    const value = await firstValueFrom(this.actionService.executeActions(this.game.game_ID));
+
+    const card = this.songsViewList.find(obj => obj?.songWrapper?.isHidden);
+    if (card?.songWrapper) {
+      card.songWrapper.isHidden = false;
+      this.cdr.detectChanges();
+      await this.sleep(3000); 
+    }
     this.game = value;
     console.log(value);
     this.timerBar.reset();
     this.guess.reset();
-    this.setUpNewTurn()
-    })
+    this.setUpNewTurn();
+    this.cdr.detectChanges();
   }
+
+  sleep(ms: number) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+
 
   private setUpNewTurn(){
     this.deactivateKeybindings();
