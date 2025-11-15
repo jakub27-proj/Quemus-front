@@ -51,7 +51,6 @@ export class SongCard {
     const title = this.titleRef.nativeElement.clientHeight;
     const space = this.cardHeader.nativeElement.scrollHeight;
     this.shouldLoopTitle = title > space - 16;
-    console.log(this.song()?.name + " " + this.shouldLoopTitle)
 
     const artist = this.artistsContainer.nativeElement.clientHeight;
     const artistSpace = this.scrollArea.nativeElement.scrollHeight;
