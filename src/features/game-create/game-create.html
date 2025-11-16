@@ -61,6 +61,6 @@
     </table>
     <div class="navigation-module">
         <button (click)="backToTheMenu()" class="big-buttons"> Return </button>
-        <button (click)="this.startGame()" class="big-buttons">Start Game</button>
+        <button (click)="this.startGame()" class="big-buttons"  [disabled]="game.players.length < 2">Start Game</button>
     </div>
 }

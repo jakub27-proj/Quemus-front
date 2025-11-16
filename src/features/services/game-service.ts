@@ -53,4 +53,11 @@ export class GameService {
    setOnline(game_ID: number){
     return this.http.put("/api/game/online", game_ID);
    }
+   
+   removePlayer(game_ID: number, name: string){
+    let params = new HttpParams()
+    .set('game_ID', game_ID)
+    .set('name', name)
+    return this.http.delete("api/game/remove/player",{params});
+   }
 }

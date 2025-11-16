@@ -5,6 +5,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { NotificationService } from '../../core/services/notification-service';
 import { Subscription } from 'rxjs';
 import { PlayerCreator } from '../../shared/player-creator';
+import { StompService } from '../../core/services/stomp-service';
 
 @Component({
   selector: 'app-game-create',
@@ -15,6 +16,7 @@ import { PlayerCreator } from '../../shared/player-creator';
 export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   private route = inject(ActivatedRoute);
   private notificationService: NotificationService = inject(NotificationService);
+  private stompService: StompService = inject(StompService);
   private subscription: Subscription | null = null;
   router: Router = inject(Router);
   playlistLink = new FormControl('', [Validators.required, this.playlistLinkValidator()]);
@@ -82,8 +84,14 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   }
 
   backToTheMenu() { 
-    this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
+    if(this.game.players.length = 0) this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
+    else {
+      for (const binding of this.bindings) {
+        this.gameService.removePlayer(this.game.game_ID, binding.name).subscribe();
+      }
+    }
     sessionStorage.clear();
+    this.stompService.disconnect();
     this.router.navigate(['/']);
   }
 

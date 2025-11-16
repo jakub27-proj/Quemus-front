@@ -63,7 +63,7 @@ export class GameCore implements OnInit, OnDestroy{
       if(type === 'REFRESH'){
         this.gameService.getGameByID(this.game.game_ID).subscribe(game => {
           this.game = game
-          this.setUpNewTurn();
+          this.onTimerFinished();
         });
       }
       else if (type === 'REFRESH_ACTIONS') {
@@ -278,13 +278,7 @@ export class GameCore implements OnInit, OnDestroy{
     await this.spotifyPlayerService.stop();
 
     const value = await firstValueFrom(this.actionService.executeActions(this.game.game_ID));
-
-    const card = this.songsViewList.find(obj => obj?.songWrapper?.isHidden);
-    if (card?.songWrapper) {
-      card.songWrapper.isHidden = false;
-      this.cdr.detectChanges();
-      await this.sleep(3000); 
-    }
+    this.revealCard();
     this.game = value;
     console.log(value);
     this.timerBar.reset();
@@ -297,7 +291,15 @@ export class GameCore implements OnInit, OnDestroy{
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-
+  private async revealCard(){
+    const card = this.songsViewList.find(obj => obj?.songWrapper?.isHidden);
+    if (card?.songWrapper && card.songWrapper.isHidden) {
+      this.deactivateKeybindings();
+      card.songWrapper.isHidden = false;
+      this.cdr.detectChanges();
+      await this.sleep(3000); 
+    }
+  }
 
   private setUpNewTurn(){
     this.deactivateKeybindings();

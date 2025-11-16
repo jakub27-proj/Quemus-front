@@ -12,7 +12,7 @@ import { SpotifyPlayerService } from '../services/spotify-player-service';
 })
 export class SongCard {
   @ViewChild('artistsContainer', { read: ElementRef }) artistsContainer!: ElementRef;
-  @ViewChild('scrollArea', { read: ElementRef }) scrollArea!: ElementRef;
+  @ViewChild('scrollArea', { read: ElementRef, static: false }) scrollArea!: ElementRef;
   @ViewChild('cardHeader', { read: ElementRef }) cardHeader!: ElementRef;
   @ViewChild('cardContent', { read: ElementRef }) cardContent!: ElementRef;
   @ViewChild('titleRef') titleRef!: ElementRef;
@@ -33,7 +33,7 @@ export class SongCard {
   private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   private initResizeObserver() {
-    if (this.artistsContainer?.nativeElement && this.cardContainer.nativeElement && !this.isHidden()) {
+    if (!this.isHidden()) {
     this.resizeObserver = new ResizeObserver(() => {
       this.adjustScrollAreaHeight();
     });
