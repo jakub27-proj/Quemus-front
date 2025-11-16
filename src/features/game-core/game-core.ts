@@ -278,7 +278,13 @@ export class GameCore implements OnInit, OnDestroy{
     await this.spotifyPlayerService.stop();
 
     const value = await firstValueFrom(this.actionService.executeActions(this.game.game_ID));
-    this.revealCard();
+    const card = this.songsViewList.find(obj => obj?.songWrapper?.isHidden);
+    if (card?.songWrapper && card.songWrapper.isHidden) {
+      this.deactivateKeybindings();
+      card.songWrapper.isHidden = false;
+      this.cdr.detectChanges();
+      await this.sleep(3000); 
+    }
     this.game = value;
     console.log(value);
     this.timerBar.reset();
@@ -289,16 +295,6 @@ export class GameCore implements OnInit, OnDestroy{
 
   sleep(ms: number) {
     return new Promise(resolve => setTimeout(resolve, ms));
-  }
-
-  private async revealCard(){
-    const card = this.songsViewList.find(obj => obj?.songWrapper?.isHidden);
-    if (card?.songWrapper && card.songWrapper.isHidden) {
-      this.deactivateKeybindings();
-      card.songWrapper.isHidden = false;
-      this.cdr.detectChanges();
-      await this.sleep(3000); 
-    }
   }
 
   private setUpNewTurn(){
