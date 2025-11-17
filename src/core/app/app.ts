@@ -4,6 +4,7 @@ import {filter, take} from 'rxjs';
 import {StompService} from '../services/stomp-service';
 import {GameService} from '../../features/services/game-service';
 import {NotificationService} from '../services/notification-service';
+import { AuthService } from '../services/auth-service';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
@@ -28,8 +29,8 @@ export class App {
   createGame(){
     console.log("Create online game")
     this.gameService.createGame(false, 1000).subscribe(value => {
-      console.log(value.game_ID);
-      this.stompService.connect();
+      if(value){
+        this.stompService.connect();
        this.stompService.connectionStatus$.pipe(
         filter(isConnected => isConnected), 
         take(1)                             
@@ -38,9 +39,8 @@ export class App {
         this.stompService.subscribeToGame(value.game_ID);
         this.notificationService.initialize();
       });
-
-
-      this.router.navigate([`create/${value.game_ID}`]);
+      }
+      this.router.navigate([`create/${value?.game_ID ?? -1}`]);
     })
   }
   joinGame(){
