@@ -12,7 +12,7 @@ import { SpotifyPlayerService } from '../services/spotify-player-service';
 })
 export class SongCard {
   @ViewChild('artistsContainer', { read: ElementRef }) artistsContainer!: ElementRef;
-  @ViewChild('scrollArea', { read: ElementRef, static: false }) scrollArea!: ElementRef;
+  @ViewChild('scrollArea', { read: ElementRef }) scrollArea!: ElementRef;
   @ViewChild('cardHeader', { read: ElementRef }) cardHeader!: ElementRef;
   @ViewChild('cardContent', { read: ElementRef }) cardContent!: ElementRef;
   @ViewChild('titleRef') titleRef!: ElementRef;
@@ -23,21 +23,20 @@ export class SongCard {
     this.cardContainer = el;
     this.initResizeObserver();
 }
-
-  song = input<Track | undefined>();
-  isHidden = input<boolean>();
-  spotifyPlayerService: SpotifyPlayerService = inject(SpotifyPlayerService);
   shouldLoopArtist = false;
   shouldLoopTitle = false;
+  song = input<Track | undefined>();
+  isHidden = input<boolean| undefined>();
+  spotifyPlayerService: SpotifyPlayerService = inject(SpotifyPlayerService);
   private resizeObserver!: ResizeObserver;
   private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   private initResizeObserver() {
     if (!this.isHidden()) {
-    this.resizeObserver = new ResizeObserver(() => {
-      this.adjustScrollAreaHeight();
-    });
-    this.resizeObserver.observe(this.artistsContainer.nativeElement);
+      this.resizeObserver = new ResizeObserver(() => {
+        this.adjustScrollAreaHeight();
+      });
+      this.resizeObserver.observe(this.cardContainer.nativeElement);
     }
   }
 
@@ -52,9 +51,9 @@ export class SongCard {
     const space = this.cardHeader.nativeElement.scrollHeight;
     this.shouldLoopTitle = title > space - 16;
 
-    const artist = this.artistsContainer.nativeElement.clientHeight;
-    const artistSpace = this.scrollArea.nativeElement.scrollHeight;
-    this.shouldLoopArtist = artist > artistSpace;
+    const artistContent = this.artistsContainer.nativeElement.scrollHeight;
+    const artistSpace = this.scrollArea.nativeElement.clientHeight;   
+    this.shouldLoopArtist = artistContent > artistSpace;
     this.cdr.detectChanges();
   }
 }

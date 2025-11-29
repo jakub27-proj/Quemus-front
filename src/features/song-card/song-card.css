@@ -1,6 +1,6 @@
 .square-card {
-    width: 180px;
-    height: 210px;
+    width: 100%;
+    height: 100%;
     border-color: var(--text-color);
     border-width: 2px;
     border-style: solid;
@@ -23,6 +23,11 @@
 
 .guess-font {
     font-size: 80px;
+}
+
+.artist-name {
+  margin-top: 8px;
+  margin-bottom: 8px;
 }
 
 .flip-container {
@@ -81,11 +86,12 @@
 
 @keyframes scroll-up {
   0% {
-    transform: translateY(0%);
+    transform: translateY(100%);
   }
   100% {
     transform: translateY(-100%);
   }
+
 }
 
 .scroll-animation-title {

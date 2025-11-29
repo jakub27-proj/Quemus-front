@@ -1,8 +1,10 @@
 .circle {
   width: 180px;
   height: 180px;
-  background-color: goldenrod;
-  color: var(--text2-color);
+  background-image: url('/token.png');
+  background-size: cover;    
+  background-position: center;  
+  color: var(--text-color);
   border-radius: 50%;
   display: flex;
   align-items: center;

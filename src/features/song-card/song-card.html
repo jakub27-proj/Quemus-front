@@ -12,7 +12,7 @@
               <div class="scroll-vertical-artist" #scrollArea>
                 <mat-card-subtitle [class.scroll-animation-artist]="shouldLoopArtist"  #artistsContainer>
                 @for (artist of song()?.artists; track $index) {
-                  <p>{{ artist.name }}</p>
+                  <p class="artist-name">{{ artist.name }}</p>
                 }
                 </mat-card-subtitle>
               </div>
