@@ -1,7 +1,7 @@
 <app-timer-bar-component (finished)="onTimerFinished()"></app-timer-bar-component>
 <div class="list" #songList>
     <button (click)="goLeft()" [disabled]="validateLeft()">&lt;</button>
-    @for (song of songsViewList.slice(index, index + 4); track $index){
+    @for (song of songsViewList.slice(index, index + 4); track song?.id ?? $index){
         @if (song) {
             @if(song.songWrapper){
                 <app-song-card [song]="song.songWrapper.track" [isHidden]="song.songWrapper.isHidden"></app-song-card>

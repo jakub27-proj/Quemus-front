@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit, Renderer2, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit, QueryList, Renderer2, ViewChild, ViewChildren} from '@angular/core';
 import { SpotifyPlayerService } from '../services/spotify-player-service';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '../../core/models/game';
