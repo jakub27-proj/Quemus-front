@@ -46,7 +46,7 @@
         <tr>
             <td colspan="2">
                 <form (submit)="join()" [formGroup]="playerForm">
-                    <input type="text" formControlName="name" placeholder="Enter name"/>
+                    <input type="text" formControlName="name" placeholder="Enter name" maxlength="20"/>
                 </form>
             </td>
             <td colspan="2">

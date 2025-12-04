@@ -8,7 +8,7 @@
     </form>
   } @else {
     <form (submit)="submitNameForm()" [formGroup]="playerForm" class="joinform">  
-      <input type="text" formControlName="name" placeholder="Enter name"/>
+      <input type="text" formControlName="name" placeholder="Enter name" maxlength="20"/>
       <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
       <button type="submit" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()">Add</button>
     </form>
