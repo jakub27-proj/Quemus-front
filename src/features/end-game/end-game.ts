@@ -33,7 +33,10 @@ export class EndGame implements OnInit{
   
   backToTheMenu() {
     this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
-    this.router.navigate(['']);
+    this.router.navigate(['']).then(() => {
+      window.location.reload();
+    });
     sessionStorage.clear();
+  
   }
 }

@@ -21,7 +21,7 @@ export class SongCard {
   set cardContainerSetter(el: ElementRef | undefined) {
     if (!el) return;
     this.cardContainer = el;
-    this.initResizeObserver();
+    this.initResizeObserver(); 
 }
   shouldLoopArtist = false;
   shouldLoopTitle = false;
@@ -46,7 +46,7 @@ export class SongCard {
     }
   }
 
-  private adjustScrollAreaHeight() {
+  adjustScrollAreaHeight() {
     const title = this.titleRef.nativeElement.clientHeight;
     const space = this.cardHeader.nativeElement.scrollHeight;
     this.shouldLoopTitle = title > space - 16;
@@ -54,6 +54,8 @@ export class SongCard {
     const artistContent = this.artistsContainer.nativeElement.scrollHeight;
     const artistSpace = this.scrollArea.nativeElement.clientHeight;   
     this.shouldLoopArtist = artistContent > artistSpace;
+    console.log(this.song()?.name + "\n Artist: " + this.shouldLoopArtist + `, Content: ${artistContent}, Space ${artistSpace}`  +
+    "\n Title: " + this.shouldLoopTitle + `, Content: ${title}, Space: ${space - 16}`)
     this.cdr.detectChanges();
   }
 }

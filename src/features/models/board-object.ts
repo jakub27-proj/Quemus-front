@@ -4,11 +4,16 @@ import { SongWrapper } from "./song-wrapper";
 export class BoardObject {
     songWrapper: SongWrapper | null = null;
     player: Player | null = null;
+    id: string = ""
 
     constructor(song: SongWrapper | null){
-        this.songWrapper = song
+        this.songWrapper = song;
+        if(song){
+            this.id = song.track.uri;
+        }
     }
     signTokenToPlayer(player: Player){
-        this.player = player
+        this.player = player;
+        this.id = player.name;
     }
 }
