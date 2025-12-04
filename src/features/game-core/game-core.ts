@@ -1,4 +1,14 @@
-import {ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit, Renderer2, ViewChild} from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  OnDestroy,
+  OnInit,
+  Renderer2,
+  ViewChild
+} from '@angular/core';
 import { SpotifyPlayerService } from '../services/spotify-player-service';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '../../core/models/game';
@@ -49,6 +59,13 @@ export class GameCore implements OnInit, OnDestroy{
   isGuessButtonDisabled: boolean = false;
   bindings: PlayerBinding[] = [];
   isWaitingForTokenUsage: boolean = false;
+
+  @HostListener('window:unload')
+  handleUnload(): void {
+    for( const binding of this.bindings ) {
+      this.gameService.removePlayer(this.game.game_ID, binding.name).subscribe();
+    }
+  }
 
   ngOnInit() {
     this.spotifyPlayerService.init();
@@ -283,7 +300,7 @@ export class GameCore implements OnInit, OnDestroy{
       this.deactivateKeybindings();
       card.songWrapper.isHidden = false;
       this.cdr.detectChanges();
-      await this.sleep(3000); 
+      await this.sleep(3000);
     }
     this.game = value;
     console.log(value);
