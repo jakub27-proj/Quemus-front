@@ -9,6 +9,7 @@ export class BoardObject {
     constructor(song: SongWrapper | null){
         this.songWrapper = song;
         if(song){
+            console.log(song)
             this.id = song.track.uri;
         }
     }
