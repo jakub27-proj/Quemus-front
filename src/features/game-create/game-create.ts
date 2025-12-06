@@ -6,10 +6,14 @@ import { NotificationService } from '../../core/services/notification-service';
 import { Subscription } from 'rxjs';
 import { PlayerCreator } from '../../shared/player-creator';
 import { StompService } from '../../core/services/stomp-service';
+import { MatExpansionModule,  } from '@angular/material/expansion';
+import { MatSliderModule } from '@angular/material/slider';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+
 
 @Component({
   selector: 'app-game-create',
-  imports: [ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule, FormsModule, MatExpansionModule, MatSliderModule, MatSlideToggleModule ],
   templateUrl: './game-create.html',
   styleUrl: './game-create.css'
 })
@@ -22,6 +26,8 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   playlistLink = new FormControl('', [Validators.required, this.playlistLinkValidator()]);
   sanitizer = inject(DomSanitizer);
   safeUrl: SafeUrl = "";
+  points: number = 3;
+  isOnline: boolean = false;
 
   ngOnInit(){
     const param = this.route.snapshot.paramMap.get('id');

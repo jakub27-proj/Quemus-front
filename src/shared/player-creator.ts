@@ -8,7 +8,7 @@ export class PlayerCreator {
     game: Game = {} as Game;
     protected gameService = inject(GameService);
     playerForm = new FormGroup({
-        name: new FormControl('', [Validators.required,this.nameValidator(), Validators.maxLength(20)]),
+        name: new FormControl('', [Validators.required, this.nameValidator(), Validators.maxLength(20)]),
         binding: new FormControl('', [Validators.required, this.bindingValidator()])
     });
     bindings: PlayerBinding[] = this.getBindings();
