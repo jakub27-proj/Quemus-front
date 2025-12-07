@@ -32,9 +32,10 @@ export class GameService {
     return this.http.delete<Game>("/api/game/resetplaylist", {params});
    }
 
-   startGame(game_ID: number) {
+   startGame(game_ID: number, points: number) {
     let params = new HttpParams()
-    .set('game_ID', game_ID);
+    .set('game_ID', game_ID)
+    .set('points', points);
     return this.http.get<Game>("/api/game/start", {params})
    }
 
@@ -53,7 +54,7 @@ export class GameService {
    setOnline(game_ID: number){
     return this.http.put("/api/game/online", game_ID);
    }
-   
+
    removePlayer(game_ID: number, name: string){
     let params = new HttpParams()
     .set('game_ID', game_ID)

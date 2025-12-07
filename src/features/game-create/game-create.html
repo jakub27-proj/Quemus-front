@@ -55,9 +55,9 @@
                         <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
                     </form>
                 </td>
-                <td> 
+                <td>
                     <button (click)="join()" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()" class="but100">Add</button>
-                </td>           
+                </td>
             </tr>
         }
     </table>
@@ -76,13 +76,13 @@
         <label for="points">
             <b>Points to win:</b>
         </label>
-        <mat-slider min="3" max="15" step="1" class="slider">
+        <mat-slider min="3" max="15" step="1" class="slider" id="points">
             <input matSliderThumb [(ngModel)]="points">
         </mat-slider>
         <span class="points-value">{{ points }}</span>
-    </div>    
+    </div>
     <div class="settings-el">
-        <mat-slide-toggle [(ngModel)]="isOnline"> 
+        <mat-slide-toggle [(ngModel)]="isOnline">
             <p>Enable other players to join your game (share game ID)</p>
         </mat-slide-toggle>
     </div>

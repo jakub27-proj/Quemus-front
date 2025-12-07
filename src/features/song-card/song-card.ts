@@ -17,11 +17,11 @@ export class SongCard {
   @ViewChild('cardContent', { read: ElementRef }) cardContent!: ElementRef;
   @ViewChild('titleRef') titleRef!: ElementRef;
   cardContainer!: ElementRef;
-  @ViewChild('cardContainer', { read: ElementRef }) 
+  @ViewChild('cardContainer', { read: ElementRef })
   set cardContainerSetter(el: ElementRef | undefined) {
     if (!el) return;
     this.cardContainer = el;
-    this.initResizeObserver(); 
+    this.initResizeObserver();
 }
   shouldLoopArtist = false;
   shouldLoopTitle = false;
@@ -52,10 +52,8 @@ export class SongCard {
     this.shouldLoopTitle = title > space - 16;
 
     const artistContent = this.artistsContainer.nativeElement.scrollHeight;
-    const artistSpace = this.scrollArea.nativeElement.clientHeight;   
+    const artistSpace = this.scrollArea.nativeElement.clientHeight;
     this.shouldLoopArtist = artistContent > artistSpace;
-    console.log(this.song()?.name + "\n Artist: " + this.shouldLoopArtist + `, Content: ${artistContent}, Space ${artistSpace}`  +
-    "\n Title: " + this.shouldLoopTitle + `, Content: ${title}, Space: ${space - 16}`)
     this.cdr.detectChanges();
   }
 }

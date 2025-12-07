@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import {Component, HostListener, inject, OnDestroy, OnInit} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
@@ -28,6 +28,13 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   safeUrl: SafeUrl = "";
   points: number = 3;
   isOnline: boolean = false;
+
+  @HostListener('window:beforeunload', ['$event'])
+  handleBeforeUnload(event: BeforeUnloadEvent): void {
+    for (const binding of this.bindings) {
+      this.gameService.removePlayer(this.game.game_ID, binding.name).subscribe();
+    }
+  }
 
   ngOnInit(){
     const param = this.route.snapshot.paramMap.get('id');
@@ -72,7 +79,7 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   }
 
   startGame() {
-    this.gameService.startGame(this.game.game_ID).subscribe(_ =>
+    this.gameService.startGame(this.game.game_ID, this.points).subscribe(_ =>
       this.router.navigate([`game/${this.game.game_ID}`])
     );
   }
@@ -89,8 +96,8 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
     };
   }
 
-  backToTheMenu() { 
-    if(this.game.players.length = 0) this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
+  backToTheMenu() {
+    if(this.game.players.length === 0) this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
     else {
       for (const binding of this.bindings) {
         this.gameService.removePlayer(this.game.game_ID, binding.name).subscribe();
