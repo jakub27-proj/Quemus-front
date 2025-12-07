@@ -107,6 +107,9 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
     this.stompService.disconnect();
     this.router.navigate(['/']);
   }
+  setOnline() {
+    this.gameService.setOnline(this.game.game_ID).subscribe();
+  }
 
   ngOnDestroy(){
   if(this.subscription) this.subscription?.unsubscribe();

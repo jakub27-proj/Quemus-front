@@ -3,7 +3,7 @@ import {
   FormControl,
   FormGroup,
   FormsModule,
-  ReactiveFormsModule, 
+  ReactiveFormsModule,
   Validators
 } from '@angular/forms';
 import {Router} from '@angular/router';
@@ -34,7 +34,7 @@ export class JoinGame extends PlayerCreator {
   submitJoinForm() {
     const id = this.joinForm.get('game_ID')?.value;
     this.gameService.getGameByID(Number(id)).subscribe( value => {
-      if (value.canJoin){
+      if (value.canJoin && value.online){
         this.game = value
         this.isGame = true;
       }
@@ -42,18 +42,15 @@ export class JoinGame extends PlayerCreator {
   }
 
   submitNameForm() {
-    this.gameService.setOnline(this.game?.game_ID ?? -1).subscribe(() => {
     this.join();
     this.stompService.connect();
-     this.stompService.connectionStatus$.pipe(
-            filter(isConnected => isConnected), 
-            take(1)                             
-          )
-          .subscribe(() => {
-            this.stompService.subscribeToGame(this.game.game_ID);
-            this.notificationService.initialize();
-            this.router.navigate([`create/${this.game.game_ID}`]);
-          });
-  });
+    this.stompService.connectionStatus$.pipe(
+      filter(isConnected => isConnected),
+      take(1)
+    ).subscribe(() => {
+      this.stompService.subscribeToGame(this.game.game_ID);
+      this.notificationService.initialize();
+      this.router.navigate([`create/${this.game.game_ID}`]);
+    });
   }
 }

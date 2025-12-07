@@ -18,7 +18,7 @@
                     {{this.game.playlist.name}}
                 </td>
                 <td colspan="1">
-                    <img class="bigger-row" [src]="this.safeUrl">
+                    <img class="bigger-row" [src]="this.safeUrl" alt="Playlist image">
                 </td>
                 <td colspan="1">
                     <button type="reset" (click)="resetPlaylist()" class="but100">X</button>
@@ -82,7 +82,7 @@
         <span class="points-value">{{ points }}</span>
     </div>
     <div class="settings-el">
-        <mat-slide-toggle [(ngModel)]="isOnline">
+        <mat-slide-toggle [(ngModel)]="isOnline" (ngModelChange)="setOnline()" [disabled] = "isOnline">
             <p>Enable other players to join your game (share game ID)</p>
         </mat-slide-toggle>
     </div>
