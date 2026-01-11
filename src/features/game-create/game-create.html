@@ -18,7 +18,7 @@
                     {{this.game.playlist.name}}
                 </td>
                 <td colspan="1">
-                    <img class="bigger-row" [src]="this.safeUrl" alt="Playlist image">
+                    <img class="bigger-row" [src]="this.safeUrl">
                 </td>
                 <td colspan="1">
                     <button type="reset" (click)="resetPlaylist()" class="but100">X</button>
@@ -77,7 +77,7 @@
             <b>Points to win:</b>
         </label>
         <mat-slider min="3" max="15" step="1" class="slider" id="points">
-            <input matSliderThumb [(ngModel)]="points">
+            <input matSliderThumb [value]="points" (valueChange)="points = $event">
         </mat-slider>
         <span class="points-value">{{ points }}</span>
     </div>
