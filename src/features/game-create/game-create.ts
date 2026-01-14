@@ -1,6 +1,6 @@
 import {Component, HostListener, inject, OnDestroy, OnInit} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AbstractControl, FormControl, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { NotificationService } from '../../core/services/notification-service';
 import { Subscription } from 'rxjs';
@@ -9,11 +9,13 @@ import { StompService } from '../../core/services/stomp-service';
 import { MatExpansionModule,  } from '@angular/material/expansion';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatInputModule } from '@angular/material/input';
+import { MatCard } from "@angular/material/card";
 
 
 @Component({
   selector: 'app-game-create',
-  imports: [ReactiveFormsModule, FormsModule, MatExpansionModule, MatSliderModule, MatSlideToggleModule ],
+  imports: [ReactiveFormsModule, MatExpansionModule, MatSliderModule, MatSlideToggleModule, MatCard,  MatInputModule],
   templateUrl: './game-create.html',
   styleUrl: './game-create.css'
 })

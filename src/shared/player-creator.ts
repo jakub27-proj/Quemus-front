@@ -37,11 +37,9 @@ export class PlayerCreator {
 
         console.log('Przypisano klawisz:', key);
     }
-    checkIfNameAlreadyExists(): boolean{
-        for(const player of this.game.players){
-            if (player.name === this.playerForm.value) return true;
-            }
-        return false;
+    checkIfNameAlreadyExists(): boolean {
+        const name = this.playerForm.get('name')?.value;
+        return this.game.players.some(p => p.name === name);
     }
 
     join(){

@@ -1,19 +1,94 @@
-.first {
-    background-color: gold;
+.results-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    min-height: 100vh;
+    padding: 32px;
 }
 
-.second {
-    background-color: silver;
+.results-title {
+    font-size: 64px;
+    margin-bottom: 10%;
 }
 
-.third {
-    background-color: brown;
+.podium {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
 }
+
+.podium-slot {
+    width: 180px;
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+    color: black;
+    font-weight: bold;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.place-1 {
+    background: gold;
+    height: 220px;
+}
+
+.place-2 {
+    background: silver;
+    height: 180px;
+}
+
+.place-3 {
+    background: #cd7f32;
+    height: 150px;
+}
+
+.podium-rank {
+    font-size: 28px;
+}
+
+.podium-name {
+    font-size: 20px;
+    margin-top: 12px;
+}
+
+.podium-points {
+    margin-top: 8px;
+    font-size: 18px;
+}
+
+.other-players {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 400px;
+    max-width: 90%;
+}
+
+.player-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.05);
+    font-size: 16px;
+}
+
+.player-card .place {
+    font-weight: bold;
+    width: 32px;
+}
+
+.player-card .points {
+    font-weight: bold;
+}
+
 .return {
-    width: 200px;
-    margin-top: 5%;
-    margin-left: 75%;
-    font: 24px;
+    width: auto;
     height: auto;
+    margin-top: 32px;
+    padding: 12px 24px;
+    font-size: 18px;
+    cursor: pointer;
 }
-

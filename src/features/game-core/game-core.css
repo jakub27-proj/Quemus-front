@@ -1,49 +1,114 @@
-.list{
+.game-layout {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    min-height: 100vh;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.timer-wrapper {
+    width: 100%;
+    height: 24px;
+    margin-bottom: 40px;
+}
+
+.list {
+    display: flex;
     justify-content: center;
     align-items: center;
-    gap: 5%;
+    gap: 24px;
     width: 100%;
-    height: 30%;
-    margin-bottom: 1%;
+}
+
+.list.players {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+    gap: 5vh;
 }
 
 .empty-slot {
-    width:  180px;
+    width: 180px;
     height: 180px;
+    border-radius: 8px;
+    background-color: rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
 }
-.decision-but {
-    width: 200px;
-    height: 40px;
-}
+
 .unknown-song {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    gap: 5%;
+    gap: 16px;
     width: 100%;
-    height: 20%;
-    margin-bottom: 2%;
 }
+
 .triangle-up {
-  width: 0;
-  height: 0;
-  border-left: 20px solid transparent;   
-  border-right: 20px solid transparent;  
-  border-bottom: 20px solid var(--accent-color);               
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-bottom: 20px solid var(--accent-color);
 }
-input {
-    width: 50%;
-    height: 28px;
+
+.guess-form {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
 }
+
+.guess-form input {
+    width: 280px;
+    max-width: 80vw;
+    height: 32px;
+    padding: 4px 8px;
+    font-size: 14px;
+}
+
+.guess-form button {
+    height: 32px;
+    padding: 0 16px;
+    cursor: pointer;
+}
+
 .decision-bar {
     display: flex;
-    flex-direction: row;
     justify-content: center;
-    align-items: center;
+    gap: 16px;
     width: 100%;
-    height: 10%;
-    
+}
+
+.decision-but {
+    width: 200px;
+    height: 40px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .list {
+        gap: 12px;
+    }
+
+    .empty-slot {
+        width: 140px;
+        height: 140px;
+    }
+
+    .decision-but {
+        width: 160px;
+    }
 }

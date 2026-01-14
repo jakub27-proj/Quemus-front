@@ -1,19 +1,31 @@
-<div class="title-div">
-    <h1><b> Results </b></h1>
-</div>
-<table>
-    <tr>
-        <th> Place </th>
-        <th> Player </th>
-        <th> Points </th>
-    </tr>
-    @for (player of sortedPlayers; track $index) {
-        <tr>
-            <td [class.first]="$index === 0" [class.second]="$index === 1" [class.third]="$index === 2"> {{$index + 1}} </td>
-            <td [class.first]="$index === 0" [class.second]="$index === 1" [class.third]="$index === 2"> {{player.name}} </td>
-            <td [class.first]="$index === 0" [class.second]="$index === 1" [class.third]="$index === 2"> {{player.points + 1}} </td>
-        </tr>
-    }
-</table>
-<button (click)="backToTheMenu()" class="return">Return to the menu</button>
+<div class="results-layout">
 
+  <h1 class="results-title">Results</h1>
+
+  <div class="podium">
+    @for (player of sortedPlayers.slice(0, 3); track $index) {
+      <div class="podium-slot place-{{$index + 1}}">
+        <div class="podium-rank">#{{$index + 1}}</div>
+        <div class="podium-name">{{ player.name }}</div>
+        <div class="podium-points">{{ player.points + 1 }} pts</div>
+      </div>
+    }
+  </div>
+
+  @if (sortedPlayers.length > 3) {
+    <div class="other-players">
+      @for (player of sortedPlayers.slice(3); track $index) {
+        <div class="player-card">
+          <span class="place">{{ $index + 4 }}</span>
+          <span class="name">{{ player.name }}</span>
+          <span class="points">{{ player.points + 1 }} pts</span>
+        </div>
+      }
+    </div>
+  }
+
+  <button class="return" (click)="backToTheMenu()">
+    Return to menu
+  </button>
+
+</div>

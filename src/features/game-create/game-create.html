@@ -1,89 +1,128 @@
-<div class="title-div">
-    <h1><b> Settings </b></h1>
-</div>
 @if (this.game) {
-    <table>
-        <tr>
-            <th colspan="5">Game ID</th>
-        </tr>
-        <tr>
-            <td colspan="5"> {{this.game.game_ID}}</td>
-        </tr>
-        <tr>
-            <th colspan="5"> Playlist </th>
-        </tr>
-        <tr>
-            @if(this.game.playlist != null){
-                <td class="bigger-row" colspan="3">
-                    {{this.game.playlist.name}}
-                </td>
-                <td colspan="1">
-                    <img class="bigger-row" [src]="this.safeUrl">
-                </td>
-                <td colspan="1">
-                    <button type="reset" (click)="resetPlaylist()" class="but100">X</button>
-                </td>
+    <div class="settings-page">
+    <h1 class="page-title">Settings</h1>
+    @if (game) {
 
-            }@else {
-                <td colspan="4">
-                    <form (submit)="addPlaylist()">
-                        <input type="text" [formControl]="this.playlistLink" placeholder="Enter full link to the playlist, you want to play with.">
+        <mat-card class="game-card">
+            <div class="block">
+                <div class="block-title">Game ID</div>
+                <div class="block-content center">
+                    {{ game.game_ID }}
+                </div>
+            </div>
+
+            <div class="block">
+                <div class="block-title">Playlist</div>
+
+                @if (game.playlist) {
+                    <div class="playlist-grid">
+                        <div class="playlist-name">
+                            {{ game.playlist.name }}
+                        </div>
+
+                        <div class="playlist-cover">
+                            <img [src]="safeUrl" alt="Playlist cover">
+                        </div>
+
+                        <button
+                            mat-raised-button
+                            color="warn"
+                            class="playlist-remove"
+                            (click)="resetPlaylist()">
+                            ✕
+                        </button>
+                    </div>
+                } @else {
+                    <div class="playlist-add">
+                        <input
+                            type="text"
+                            [formControl]="playlistLink"
+                            placeholder="Enter playlist link">
+                        <button
+                            [disabled]="playlistLink.invalid"
+                            (click)="addPlaylist()">
+                            Accept
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <div class="block">
+                <div class="block-title">Players</div>
+
+                <div class="players-list">
+                    @for (player of game.players; track $index) {
+                        <div class="player-chip">
+                            {{ player.name }}
+                        </div>
+                    }
+                </div>
+
+                @if (game.players.length < 8) {
+                    <form class="player-add" [formGroup]="playerForm">
+                        <mat-form-field appearance="outline">
+                            <input
+                                matInput
+                                placeholder="Player name"
+                                formControlName="name">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <input
+                                matInput
+                                placeholder="Bind key"
+                                formControlName="binding"
+                                (keydown)="captureKey($event)">
+                        </mat-form-field>
+
+                        <button
+                            mat-raised-button
+                            color="accent"
+                            [disabled]="playerForm.invalid || checkIfNameAlreadyExists()"
+                            (click)="join()">
+                            Add
+                        </button>
                     </form>
-                </td>
-                <td colspan="1">
-                    <button [disabled]="this.playlistLink.invalid" class="but100" (click)="addPlaylist()"> Accept </button>
-                </td>
-            }
-        </tr>
-        <tr>
-            <th colspan="5"> Players </th>
-        </tr>
-        @for(player of this.game.players; track $index){
-            <tr>
-                <td colspan="5">{{player.name}}</td>
-            </tr>
-        }
-        @if (this.game.players.length < 8) {
-            <tr>
-                <td colspan="2">
-                    <form (submit)="join()" [formGroup]="playerForm">
-                        <input type="text" formControlName="name" placeholder="Enter name" maxlength="20"/>
-                    </form>
-                </td>
-                <td colspan="2">
-                    <form (submit)="join()" [formGroup]="playerForm">
-                        <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
-                    </form>
-                </td>
-                <td>
-                    <button (click)="join()" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()" class="but100">Add</button>
-                </td>
-            </tr>
-        }
-    </table>
-    <div class="navigation-module">
-        <button (click)="backToTheMenu()" class="big-buttons"> Return </button>
-        <button (click)="this.startGame()" class="big-buttons"  [disabled]="game.players.length < 2">Start Game</button>
-    </div>
+                }
+            </div>
+
+            <mat-expansion-panel class= "settings-panel">
+                <mat-expansion-panel-header>
+                    <mat-panel-title>
+                        Settings
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
+                <div class="settings-el">
+                    <label for="points">
+                        <b>Points to win:</b>
+                    </label>
+                    <mat-slider min="3" max="15" step="1" class="slider" id="points">
+                        <input matSliderThumb [value]="points" (valueChange)="points = $event">
+                    </mat-slider>
+                    <span class="points-value">{{ points }}</span>
+                </div>
+                <div class="settings-el">
+                    <mat-slide-toggle (ngModelChange)="setOnline()" [disabled] = "isOnline">
+                        <p>Enable other players to join your game (share game ID)</p>
+                    </mat-slide-toggle>
+                </div>
+            </mat-expansion-panel>
+        </mat-card>
+
+        <div class="actions-bar">
+            <button mat-stroked-button (click)="backToTheMenu()">
+                Return
+            </button>
+
+            <button
+                mat-raised-button
+                color="primary"
+                [disabled]="game.players.length < 2"
+                (click)="startGame()">
+                Start Game
+            </button>
+        </div>
+    }
+
+</div>
 }
-<mat-expansion-panel class= "settings-panel">
-    <mat-expansion-panel-header>
-        <mat-panel-title>
-            Settings
-        </mat-panel-title>
-  </mat-expansion-panel-header>
-    <div class="settings-el">
-        <label for="points">
-            <b>Points to win:</b>
-        </label>
-        <mat-slider min="3" max="15" step="1" class="slider" id="points">
-            <input matSliderThumb [value]="points" (valueChange)="points = $event">
-        </mat-slider>
-        <span class="points-value">{{ points }}</span>
-    </div>
-    <div class="settings-el">
-        <mat-slide-toggle [(ngModel)]="isOnline" (ngModelChange)="setOnline()" [disabled] = "isOnline">
-            <p>Enable other players to join your game (share game ID)</p>
-        </mat-slide-toggle>
-    </div>
-</mat-expansion-panel>

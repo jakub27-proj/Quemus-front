@@ -1,46 +1,82 @@
-<app-timer-bar-component (finished)="onTimerFinished()"></app-timer-bar-component>
-<div class="list" #songList>
-    <button (click)="goLeft()" [disabled]="validateLeft()">&lt;</button>
-    @for (song of songsViewList.slice(index, index + 4); track song?.id ?? $index){
+<div class="game-layout">
+
+    <div class="timer-wrapper">
+        <app-timer-bar-component
+            (finished)="onTimerFinished()">
+        </app-timer-bar-component>
+    </div>
+
+    <div class="list" #songList>
+        <button (click)="goLeft()" [disabled]="validateLeft()">&lt;</button>
+
+        @for (song of songsViewList.slice(index, index + 4); track song?.id ?? $index) {
         @if (song) {
-            @if(song.songWrapper){
-                <app-song-card [song]="song.songWrapper.track" [isHidden]="song.songWrapper.isHidden"></app-song-card>
-            }@else if(song.player) {
-                <app-game-token [player]="song.player"></app-game-token>
+            @if (song.songWrapper) {
+            <app-song-card
+                [song]="song.songWrapper.track"
+                [isHidden]="song.songWrapper.isHidden">
+            </app-song-card>
+            } @else if (song.player) {
+            <app-game-token [player]="song.player"></app-game-token>
             }
         } @else {
             <div class="empty-slot"></div>
         }
-    }
-    <button (click)="goRight()" [disabled]="validateRight()">&gt;</button>
-</div>
-<div class="unknown-song" #unknownSong>
-    <div class="triangle-up"></div>
-    @if(game.currentSong){
-        <app-song-card [song]="game.currentSong.track" [isHidden]="true"></app-song-card>
-    }@else if (isWaitingForTokenUsage) {
-        <app-game-token [player]="this.currentPlayer"></app-game-token>
-    }@else {
+        }
+
+        <button (click)="goRight()" [disabled]="validateRight()">&gt;</button>
+    </div>
+
+    <div class="unknown-song" #unknownSong>
+        <div class="triangle-up"></div>
+
+        @if (game.currentSong) {
+        <app-song-card
+            [song]="game.currentSong.track"
+            [isHidden]="true">
+        </app-song-card>
+        } @else if (isWaitingForTokenUsage) {
+        <app-game-token [player]="currentPlayer"></app-game-token>
+        } @else {
         <div class="empty-slot"></div>
-    }
-    @if(checkIfPlayerIsHere() && game.currentSong && currentPlayer.hasTurn){
-    <form (submit)="checkTitleOrArtist()">
-        <input type="text" [formControl]="guess" placeholder="Guess song name or one of the authors">
-        <button type="submit" [disabled]="!guess.value || isGuessButtonDisabled">Guess</button>
-    </form>
-    }
-</div>
-<div class="decision-bar">
-    @if(game.currentSong && checkIfPlayerIsHere() && currentPlayer.hasTurn) {
-        <button (click)="placeCardOrToken(true)" class="decision-but">Place card</button>
-    }@else if (isWaitingForTokenUsage && checkIfPlayerIsHere()) {
-        <button (click)="placeCardOrToken(false)" [disabled]="disableTokenButton()" class="decision-but">Place Token</button>
-    }
+        }
 
-</div>
+        @if (checkIfPlayerIsHere() && game.currentSong && currentPlayer.hasTurn) {
+        <form class="guess-form" (ngSubmit)="checkTitleOrArtist()">
+            <input
+            type="text"
+            [formControl]="guess"
+            placeholder="Guess song name or one of the authors">
+            <button
+            type="submit"
+            [disabled]="!guess.value || isGuessButtonDisabled">
+            Guess
+            </button>
+        </form>
+        }
+    </div>
 
-<div class="list">
-    @for (player of this.game.players; track $index) {
+    <div class="decision-bar">
+        @if (game.currentSong && checkIfPlayerIsHere() && currentPlayer.hasTurn) {
+        <button
+            class="decision-but"
+            (click)="placeCardOrToken(true)">
+            Place card
+        </button>
+        } @else if (isWaitingForTokenUsage && checkIfPlayerIsHere()) {
+        <button
+            class="decision-but"
+            (click)="placeCardOrToken(false)"
+            [disabled]="disableTokenButton()">
+            Place token
+        </button>
+        }
+    </div>
+
+    <div class="list players">
+        @for (player of game.players; track $index) {
         <app-player-view [player]="player"></app-player-view>
-    }
+        }
+    </div>
+
 </div>

@@ -1,72 +1,169 @@
-button{
-    background-color: var(--accent-color);
-    width: 10%;
-    height: 90%;
-    font-size: 20px;
-}
-button:hover {
-    background-color: var(--accent2-color);
-}
+:host {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 
-.but100 {
     width: 100%;
+    min-height: 100vh;
+    padding: 4rem 0;
 }
 
-button:disabled {
-    background-color: grey;
+.settings-page {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4rem 0;
 }
 
-img {
-    padding-left: 30%;
+.page-title {
+    font-size: 90px;
+    margin-bottom: 3rem;
+    -webkit-text-stroke: 2px var(--secondary-color);
 }
 
-.bigger-row {
-    height: 6rem;
+.game-card {
+    color: var(--text2-color);
+    font-size: 24px;
+    width: 900px;
+    padding: 2.5rem;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+.block {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.block-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--secondary-color);
+}
+
+.block-content {
+    background: var(--text-color);
+    padding: 1rem;
+    border-radius: 16px;
+}
+
+.block-content.center {
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.playlist-grid {
+    display: grid;
+    grid-template-columns: 3fr 1fr auto;
+    gap: 1.5rem;
+    height: 100px;
+}
+
+.playlist-name,
+.playlist-cover {
+    background: white;
+    border-radius: 16px;
+    display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2rem;
+    padding: 1rem;
 }
 
-.navigation-module {
-    margin: 5% 5% 5% 20%;
-    display: inline-flex;
-    gap: 40%;
+.playlist-cover img {
     width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.playlist-remove {
+    height: 100%;
+    font-size: 1.4rem;
+}
+
+.playlist-add {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+}
+
+.players-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.player-chip {
+    background: white;
+    padding: .6rem 1rem;
+    border-radius: 999px;
+    font-weight: 500;
+}
+
+.player-add {
+    display: grid;
+    grid-template-columns: 2fr 2fr auto;
+    gap: 1rem;
+}
+
+.actions-bar {
+    width: 900px;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3rem;
+}
+.actions-bar button {
+    width: 200px;
+}
+@media (max-width: 960px) {
+    .game-card,
+    .actions-bar {
+        width: 90%;
+    }
+
+    .playlist-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+
+    .player-add {
+        grid-template-columns: 1fr;
+    }
+}
+
+.settings-panel {
+    width: 100%;
+    margin: auto;
+    border-radius: 16px;
+    overflow: hidden;
+     --mat-expansion-container-background-color: var(--mat-sys-surface-container-high);
+
+}
+
+.settings-el {
+    display: flex;
     align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 0;
+}
+
+.mat-mdc-slider {
+    width: 60%;
+}
+
+.points-value {
+    font-weight: 700;
+    min-width: 36px;
+    text-align: center;
 }
 
 .joinform {
     margin-top: 5%;
-    margin-left: 20%;
-    max-width: 60%;
-    max-height: 5%;
-}
-
-.settings-panel {
-    margin-left: 25%;
-    width: 50%;
-    background-color: rgba(255, 255, 255, 0.6);
-}
-
-.settings-el {
-  display: flex;
-  align-items: center;
-  gap: 12px; 
-}
-.mat-mdc-slider {
     width: 60%;
-    margin-left: 15%;
 }
-
-.points-value {
-  font-weight: bold;
-  min-width: 30px; 
-  text-align: center;
-}
-
-input {
-    border-radius: 4px;
-}
-
-
 
