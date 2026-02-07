@@ -37,6 +37,5 @@ export class EndGame implements OnInit{
       window.location.reload();
     });
     sessionStorage.clear();
-  
   }
 }

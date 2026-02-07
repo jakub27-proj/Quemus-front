@@ -16,6 +16,7 @@ export class App {
   router: Router = inject(Router);
   private gameService: GameService = inject(GameService);
   private stompService: StompService = inject(StompService);
+  private authService: AuthService = inject(AuthService);
   private notificationService: NotificationService = inject(NotificationService);
   isInTheMenu: boolean = false;
 
@@ -25,6 +26,12 @@ export class App {
       .subscribe((event: NavigationEnd) => {
         this.isInTheMenu = event.url === '/';
       });
+  }
+
+  ngOnInit() {
+    this.authService.getDeviceID().subscribe(value => {
+      sessionStorage.setItem("device_id", value)
+    })
   }
   createGame(){
     console.log("Create online game")

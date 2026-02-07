@@ -5,6 +5,7 @@ import { authGuard } from '../guards/auth-guard';
 import { GameCore } from '../../features/game-core/game-core';
 import {JoinGame} from '../../features/join-game/join-game';
 import { EndGame } from '../../features/end-game/end-game';
+import { KickError } from '../errors/kick-error/kick-error';
 
 
 export const routes: Routes = [
@@ -34,5 +35,9 @@ export const routes: Routes = [
         path: "end/:id",
         component: EndGame,
         title: "Results"
+    },{
+        path: "kick",
+        component: KickError,
+        title: "Removed"
     }
 ];

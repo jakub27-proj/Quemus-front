@@ -99,10 +99,43 @@
 }
 
 .player-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
     background: white;
     padding: .6rem 1rem;
     border-radius: 999px;
     font-weight: 500;
+    cursor: default;
+    transition: background .15s ease, transform .1s ease;
+}
+
+.player-chip.removable {
+    cursor: pointer;
+}
+
+.player-chip.removable:hover {
+    background: #ffecec;
+    transform: translateY(-1px);
+}
+
+.remove-icon {
+    font-size: .9rem;
+    font-weight: 700;
+    opacity: 0;
+    color: #d32f2f;
+    transition: opacity .15s ease, transform .15s ease;
+    transform: scale(0.8);
+}
+
+.player-chip.removable:hover .remove-icon {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.player-chip:active {
+    transform: scale(0.97);
 }
 
 .player-add {

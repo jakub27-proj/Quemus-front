@@ -23,7 +23,8 @@
                         <div class="playlist-cover">
                             <img [src]="safeUrl" alt="Playlist cover">
                         </div>
-
+                    
+                    @if (ishost) {
                         <button
                             mat-raised-button
                             color="warn"
@@ -31,6 +32,7 @@
                             (click)="resetPlaylist()">
                             ✕
                         </button>
+                    }
                     </div>
                 } @else {
                     <div class="playlist-add">
@@ -52,8 +54,18 @@
 
                 <div class="players-list">
                     @for (player of game.players; track $index) {
-                        <div class="player-chip">
-                            {{ player.name }}
+                        <div
+                            class="player-chip"
+                            [class.removable]="ishost"
+                            (click)="ishost && removePlayer(player)">
+
+                            <span class="name">
+                                {{ player.name }}
+                            </span>
+
+                            <span class="remove-icon">
+                                ✕
+                            </span>
                         </div>
                     }
                 </div>
@@ -102,7 +114,7 @@
                     <span class="points-value">{{ points }}</span>
                 </div>
                 <div class="settings-el">
-                    <mat-slide-toggle (change)="setOnline()" [disabled] = "isOnline">
+                    <mat-slide-toggle [disabled]="!ishost" (change)="setOnline()">
                         <p>Enable other players to join your game (share game ID)</p>
                     </mat-slide-toggle>
                 </div>
@@ -117,7 +129,7 @@
             <button
                 mat-raised-button
                 color="primary"
-                [disabled]="game.players.length < 2"
+                [disabled]="game.players.length < 2 || !ishost"
                 (click)="startGame()">
                 Start Game
             </button>

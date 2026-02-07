@@ -4,12 +4,14 @@ import {filter, Subject, takeUntil} from 'rxjs';
 import { Router } from '@angular/router';
 import { GameNotification } from '../models/gameNotification';
 import { NotificationType } from '../models/notification-type';
+import { AuthService } from './auth-service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService {
   private stompService: StompService = inject(StompService);
+  private authService: AuthService = inject(AuthService);
   private destroy$ = new Subject<void>();
   private router: Router = inject(Router);
   private refreshSubject = new Subject<String>();
@@ -47,6 +49,13 @@ export class NotificationService {
           this.router.navigate([`end/${notification.message}`]);
           this.stompService.disconnect();
           this.destroy();
+          break;
+        case NotificationType.KICK:
+          if(notification.message !== this.authService.readDeviceID()){
+            this.router.navigateByUrl("kick");
+            this.stompService.disconnect();
+            this.destroy();
+          }
           break;
         default:
           console.warn('Unhandled notification type:', notification.type);

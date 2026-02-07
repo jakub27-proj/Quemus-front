@@ -1,31 +1,38 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Game } from '../../core/models/game';
+import { AuthService } from '../../core/services/auth-service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GameService {
    http: HttpClient = inject(HttpClient);
+   private authService = inject(AuthService);
 
    createGame(isOnline: boolean, maxTurns: number){
     let params = new HttpParams()
+    .set('deviceId', this.authService.readDeviceID() ?? "")
     .set('isOnline', isOnline)
     .set('turns', maxTurns);
     return this.http.post<Game>("/api/game/create", null, {params});
    }
+
    joinGame(name: string, game_ID: number){
     let params = new HttpParams()
+    .set('deviceId', this.authService.readDeviceID() ?? "")
     .set('game_ID', game_ID)
     .set('name', name);
     return this.http.get<Game>("/api/game/join", {params})
    }
+
    setPlaylist(playlist_ID: string, game_ID: number){
     let params = new HttpParams()
     .set('game_ID', game_ID)
     .set('playlist_ID', playlist_ID);
     return this.http.post<Game>("/api/game/setplaylist", null, {params});
    }
+
    resetPlaylist(game_ID: number){
     let params = new HttpParams()
     .set('game_ID', game_ID);
@@ -46,9 +53,9 @@ export class GameService {
    }
 
    deleteGame(game_ID: number) {
-     let params = new HttpParams()
-    .set('game_ID', game_ID);
-    return this.http.delete("/api/game",{params});
+      let params = new HttpParams()
+      .set('game_ID', game_ID);
+      return this.http.delete("/api/game",{params});
    }
 
    setOnline(game_ID: number){

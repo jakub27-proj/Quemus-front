@@ -11,6 +11,8 @@ import { MatSliderModule } from '@angular/material/slider';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatInputModule } from '@angular/material/input';
 import { MatCard } from "@angular/material/card";
+import { AuthService } from '../../core/services/auth-service';
+import { Player } from '../../core/models/player';
 
 
 @Component({
@@ -24,11 +26,13 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   private notificationService: NotificationService = inject(NotificationService);
   private stompService: StompService = inject(StompService);
   private subscription: Subscription | null = null;
+  authService = inject(AuthService);
   router: Router = inject(Router);
   playlistLink = new FormControl('', [Validators.required, this.playlistLinkValidator()]);
   sanitizer = inject(DomSanitizer);
   safeUrl: SafeUrl = "";
   points: number = 3;
+  ishost: boolean = false;
   isOnline: boolean = false;
 
   @HostListener('window:beforeunload', ['$event'])
@@ -43,6 +47,7 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
     let id: number = Number(param);
     this.gameService.getGameByID(id).subscribe(game => {
       this.game = game;
+      this.ishost = this.authService.readDeviceID() === this.game.host_device_ID;
       if (this.game.playlist) {
         this.setImage(this.game.playlist.images[0].url);
       }
@@ -99,7 +104,7 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   }
 
   backToTheMenu() {
-    if(this.game.players.length === 0) this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
+    if(this.game.players.length === 0 || this.ishost) this.gameService.deleteGame(this.game?.game_ID ?? -1).subscribe();
     else {
       for (const binding of this.bindings) {
         this.gameService.removePlayer(this.game.game_ID, binding.name).subscribe();
@@ -115,6 +120,11 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
 
   ngOnDestroy(){
   if(this.subscription) this.subscription?.unsubscribe();
+  }
+
+  removePlayer(player: Player) {
+    this.gameService.removePlayer(this.game.game_ID, player.name).subscribe();
+    this.game.players = this.game.players.filter(value => value.id !== player.id);
   }
 }
 

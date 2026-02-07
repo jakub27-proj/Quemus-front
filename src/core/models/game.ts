@@ -4,6 +4,7 @@ import { Playlist, PlaylistedTrack, Track } from '@spotify/web-api-ts-sdk';
 
 export interface Game{
     game_ID: number,
+    host_device_ID: string,
     players: Player[],
     actions: GameAction[],
     turnsLeft: number,
