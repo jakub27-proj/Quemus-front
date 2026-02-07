@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {ChangeDetectorRef, Component, inject} from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -16,10 +16,11 @@ import { PlayerCreator } from '../../shared/player-creator';
   selector: 'app-join-game',
   imports: [ReactiveFormsModule, FormsModule],
   templateUrl: './join-game.html',
-  styleUrl: './../game-create/game-create.css'
+  styleUrl: './join-game.css'
 })
 export class JoinGame extends PlayerCreator {
   isGame: boolean = false;
+  private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
   private router: Router = inject(Router);
   private notificationService:NotificationService = inject(NotificationService);
   private stompService: StompService = inject(StompService);
@@ -37,6 +38,7 @@ export class JoinGame extends PlayerCreator {
       if (value.canJoin && value.online){
         this.game = value
         this.isGame = true;
+        this.cdr.detectChanges();
       }
     })
   }

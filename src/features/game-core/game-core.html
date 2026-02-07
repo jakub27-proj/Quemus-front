@@ -10,18 +10,18 @@
         <button (click)="goLeft()" [disabled]="validateLeft()">&lt;</button>
 
         @for (song of songsViewList.slice(index, index + 4); track song?.id ?? $index) {
-        @if (song) {
-            @if (song.songWrapper) {
-            <app-song-card
-                [song]="song.songWrapper.track"
-                [isHidden]="song.songWrapper.isHidden">
-            </app-song-card>
-            } @else if (song.player) {
-            <app-game-token [player]="song.player"></app-game-token>
+            @if (song) {
+                @if (song.songWrapper) {
+                <app-song-card
+                    [song]="song.songWrapper.track"
+                    [isHidden]="song.songWrapper.isHidden">
+                </app-song-card>
+                } @else if (song.player) {
+                <app-game-token [player]="song.player"></app-game-token>
+                }
+            } @else {
+                <div class="empty-slot"></div>
             }
-        } @else {
-            <div class="empty-slot"></div>
-        }
         }
 
         <button (click)="goRight()" [disabled]="validateRight()">&gt;</button>
@@ -47,11 +47,7 @@
             type="text"
             [formControl]="guess"
             placeholder="Guess song name or one of the authors">
-            <button
-            type="submit"
-            [disabled]="!guess.value || isGuessButtonDisabled">
-            Guess
-            </button>
+            <button type="submit" [disabled]="!guess.value || isGuessButtonDisabled"> Guess </button>
         </form>
         }
     </div>

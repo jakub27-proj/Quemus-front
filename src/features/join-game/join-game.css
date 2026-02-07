@@ -1,0 +1,75 @@
+:host {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.join-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3rem;
+    padding: 2rem;
+}
+
+.page-title {
+    font-size: 90px;
+    margin-bottom: 2rem;
+    -webkit-text-stroke: 2px var(--secondary-color);
+    text-align: center;
+}
+
+.join-panel {
+    width: 420px;
+    max-width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.join-input {
+    height: 56px;
+    padding: 0 1.25rem;
+
+    font-size: 18px;
+    color: var(--text2-color);
+
+    background: var(--text-color);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    outline: none;
+
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.join-input::placeholder {
+    color: rgba(0,0,0,0.5);
+}
+
+.join-input:focus {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 1px var(--secondary-color);
+}
+
+button{
+    width: 150px;
+    height: auto;
+}
+
+.join-action:hover {
+    transform: translateY(-1px);
+}
+
+.join-action:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 600px) {
+    .page-title {
+        font-size: 64px;
+    }
+}

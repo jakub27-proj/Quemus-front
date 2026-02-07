@@ -15,7 +15,7 @@ import { MatCard } from "@angular/material/card";
 
 @Component({
   selector: 'app-game-create',
-  imports: [ReactiveFormsModule, MatExpansionModule, MatSliderModule, MatSlideToggleModule, MatCard,  MatInputModule],
+  imports: [ReactiveFormsModule, MatExpansionModule, MatSliderModule, MatSlideToggleModule, MatCard, MatInputModule],
   templateUrl: './game-create.html',
   styleUrl: './game-create.css'
 })

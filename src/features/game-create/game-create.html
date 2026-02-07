@@ -102,7 +102,7 @@
                     <span class="points-value">{{ points }}</span>
                 </div>
                 <div class="settings-el">
-                    <mat-slide-toggle (ngModelChange)="setOnline()" [disabled] = "isOnline">
+                    <mat-slide-toggle (change)="setOnline()" [disabled] = "isOnline">
                         <p>Enable other players to join your game (share game ID)</p>
                     </mat-slide-toggle>
                 </div>

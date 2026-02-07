@@ -14,7 +14,6 @@
     color: var(--text-color);
     background-color: var(--secondary-color);
     transition: transform 0.3s ease;
-    margin: 2% 2% 2% 2%;
 }
 
 .square-card:hover {

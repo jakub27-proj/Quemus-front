@@ -1,15 +1,55 @@
-<div class="title-div">
- <h1><b>QueMus</b></h1>
-</div>
-  @if(!isGame){
-    <form [formGroup]="joinForm" (submit)="submitJoinForm()" class="joinform">
-      <input type="number" formControlName="game_ID" placeholder="Enter game ID">
-      <button type="submit">Submit</button>
+<div class="join-page">
+
+  <h1 class="page-title">QueMus</h1>
+
+  @if (!isGame) {
+    <form
+      class="join-panel"
+      [formGroup]="joinForm"
+      (ngSubmit)="submitJoinForm()">
+
+      <input
+        type="text"
+        formControlName="game_ID"
+        placeholder="Enter game ID"
+        class="join-input">
+
+      <button
+      type="submit">
+        Join game
+      </button>
+
     </form>
+
   } @else {
-    <form (submit)="submitNameForm()" [formGroup]="playerForm" class="joinform">  
-      <input type="text" formControlName="name" placeholder="Enter name" maxlength="20"/>
-      <input type="text" formControlName="binding" placeholder="Bind your key" (keydown)="captureKey($event)"/>
-      <button type="submit" [disabled]="playerForm.invalid || checkIfNameAlreadyExists()">Add</button>
+
+    <form
+      class="join-panel"
+      [formGroup]="playerForm"
+      (ngSubmit)="submitNameForm()">
+
+      <input
+        type="text"
+        formControlName="name"
+        placeholder="Your name"
+        maxlength="20"
+        class="join-input">
+
+      <input
+        type="text"
+        formControlName="binding"
+        placeholder="Press a key"
+        class="join-input"
+        (keydown)="captureKey($event)">
+
+      <button
+        class="join-action"
+        [disabled]="playerForm.invalid || checkIfNameAlreadyExists()">
+        Add player
+      </button>
+
     </form>
+
   }
+
+</div>
