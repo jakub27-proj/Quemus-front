@@ -4,6 +4,8 @@
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug",
+    "proxyTimeout": 2000,
+    "timeout": 2000,
     "cookieDomainRewrite": {
       "*": ""
     }

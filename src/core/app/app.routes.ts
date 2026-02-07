@@ -6,6 +6,7 @@ import { GameCore } from '../../features/game-core/game-core';
 import {JoinGame} from '../../features/join-game/join-game';
 import { EndGame } from '../../features/end-game/end-game';
 import { KickError } from '../errors/kick-error/kick-error';
+import { ErrorDisplay } from '../errors/error-display/error-display';
 
 
 export const routes: Routes = [
@@ -35,9 +36,15 @@ export const routes: Routes = [
         path: "end/:id",
         component: EndGame,
         title: "Results"
-    },{
+    },
+    {
         path: "kick",
         component: KickError,
         title: "Removed"
+    },
+    {
+        path: "error",
+        component: ErrorDisplay,
+        title: "Error"
     }
 ];

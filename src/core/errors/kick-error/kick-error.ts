@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
   selector: 'app-kick-error',
   imports: [],
   templateUrl: './kick-error.html',
-  styleUrl: './kick-error.css',
+  styleUrl: './../../../shared/styles/error.css',
 })
 export class KickError {
   router: Router = inject(Router);

@@ -30,7 +30,7 @@ export class App {
 
   ngOnInit() {
     this.authService.getDeviceID().subscribe(value => {
-      sessionStorage.setItem("device_id", value)
+      localStorage.setItem("device_id", value)
     })
   }
   createGame(){

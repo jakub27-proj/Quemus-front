@@ -21,6 +21,6 @@ export class AuthService {
     return this.http.get(`${environment.backendUrl}/api/auth/device`, { responseType: 'text' as 'text' });
   }
   readDeviceID(): string | null{
-    return sessionStorage.getItem("device_id");
+    return localStorage.getItem("device_id");
   }
 }
