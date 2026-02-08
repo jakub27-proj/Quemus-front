@@ -97,7 +97,7 @@
                     </form>
                 }
             </div>
-
+        @if (ishost) {
             <mat-expansion-panel class= "settings-panel">
                 <mat-expansion-panel-header>
                     <mat-panel-title>
@@ -114,11 +114,12 @@
                     <span class="points-value">{{ points }}</span>
                 </div>
                 <div class="settings-el">
-                    <mat-slide-toggle [disabled]="!ishost" (change)="setOnline()">
+                    <mat-slide-toggle (change)="setOnline()">
                         <p>Enable other players to join your game (share game ID)</p>
                     </mat-slide-toggle>
                 </div>
             </mat-expansion-panel>
+        }
         </mat-card>
 
         <div class="actions-bar">

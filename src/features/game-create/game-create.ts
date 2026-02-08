@@ -1,4 +1,4 @@
-import {Component, HostListener, inject, OnDestroy, OnInit} from '@angular/core';
+import {ChangeDetectorRef, Component, HostListener, inject, OnDestroy, OnInit} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
@@ -22,6 +22,7 @@ import { Player } from '../../core/models/player';
   styleUrl: './game-create.css'
 })
 export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
+  private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   private notificationService: NotificationService = inject(NotificationService);
   private stompService: StompService = inject(StompService);
@@ -83,6 +84,7 @@ export class CreateGame extends PlayerCreator implements OnDestroy, OnInit{
   setImage(url: string) {
     if(!url.startsWith("https")) return;
     this.safeUrl = this.sanitizer.bypassSecurityTrustUrl(url);
+    this.cdr.detectChanges();
   }
 
   startGame() {

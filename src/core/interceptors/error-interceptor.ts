@@ -8,7 +8,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status >= 500) {
+      if (err.status > 500) {
         router.navigate(['/error']);
       }
       return throwError(() => err);

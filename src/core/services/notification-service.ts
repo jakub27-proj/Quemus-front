@@ -53,8 +53,8 @@ export class NotificationService {
         case NotificationType.KICK:
           if(notification.message !== this.authService.readDeviceID()){
             this.router.navigateByUrl("kick");
+            sessionStorage.clear();
             this.stompService.disconnect();
-            this.destroy();
           }
           break;
         default:
