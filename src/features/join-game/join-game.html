@@ -12,10 +12,11 @@
         type="text"
         formControlName="game_ID"
         placeholder="Enter game ID"
+        [maxlength]="6"
+        inputmode="numeric"
+        pattern="[0-9]*"
         class="join-input">
-
-      <button
-      type="submit">
+      <button type="submit">
         Join game
       </button>
 
@@ -31,14 +32,14 @@
       <input
         type="text"
         formControlName="name"
-        placeholder="Your name"
-        maxlength="20"
+        placeholder="Enter your name"
+        [maxLength]="25"
         class="join-input">
 
       <input
         type="text"
         formControlName="binding"
-        placeholder="Press a key"
+        placeholder="Bind your key"
         class="join-input"
         (keydown)="captureKey($event)">
 

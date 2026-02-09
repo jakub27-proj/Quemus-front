@@ -46,6 +46,7 @@
             <input
             type="text"
             [formControl]="guess"
+            [maxlength]="70"
             placeholder="Guess song name or one of the authors">
             <button type="submit" [disabled]="!guess.value || isGuessButtonDisabled"> Guess </button>
         </form>

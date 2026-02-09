@@ -55,6 +55,7 @@ export class NotificationService {
             this.router.navigateByUrl("kick");
             sessionStorage.clear();
             this.stompService.disconnect();
+            this.destroy();
           }
           break;
         default:
